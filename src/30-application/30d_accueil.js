@@ -59,7 +59,7 @@ function home() {
  <section class="cover">
   <button class="cover-av" id="avc" aria-label="Mon avatar">${avatarSvg(S.avatar, 96)}<span>${S.avatar ? 'Modifier' : 'Crée ton avatar'}</span></button>
   <h1>Mon cahier de l'apprentissage</h1>
-  <p class="hello">${S.avatar && S.avatar.nom ? `Salut ${esc(S.avatar.nom)}, futur Lead Implementer !` : 'Futur Lead Implementer'}</p>
+  <p class="hello">${S.avatar && S.avatar.nom ? `Salut ${esc(S.avatar.nom)}, ${S.avatar.genre === 'f' ? 'future' : 'futur'} Lead Implementer !` : S.avatar && S.avatar.genre === 'f' ? 'Future Lead Implementer' : 'Futur Lead Implementer'}</p>
   <p>Toute la théorie de la certification ISO/IEC 27001 Lead Implementer en cours courts et en jeux : textes à trous, mots croisés, Annexe A, analyse de risques, cellule de crise, audit… Un peu chaque jour, et ça rentre.</p>
   <div class="prog"><span>${Math.round(p * 100)} % du programme</span><span class="bar"><i style="width:${Math.max(2, Math.round(p * 100))}%"></i></span></div>
   <div class="row"><button class="btn main" id="daily">${ic('sun')} Ma page du jour</button><button class="btn" id="exam">${ic('exam')} Examen blanc</button><button class="btn" id="flash">${ic('cards')} Fiches mémo</button></div>

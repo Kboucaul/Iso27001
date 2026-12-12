@@ -5,6 +5,15 @@
  */
 
 const AV = {
+  genre: [
+    ['h', 'Homme'],
+    ['f', 'Femme']
+  ],
+  lips: [
+    ['nat', 'Naturel'],
+    ['rose', 'Rose'],
+    ['rouge', 'Rouge']
+  ],
   skin: ['#ffe0c2', '#f6c9a0', '#e0a878', '#c68642', '#8d5524', '#5c3a1e'],
   hairCol: [
     '#1d1d1d',
@@ -39,6 +48,10 @@ const AV = {
     ['long', 'Long'],
     ['queue', 'Queue de cheval'],
     ['iroquoise', 'Iroquoise'],
+    ['carre', 'Carré'],
+    ['frange', 'Long avec frange'],
+    ['chignon', 'Chignon'],
+    ['tresse', 'Tresse'],
     ['chauve', 'Chauve']
   ],
   beard: [
@@ -52,6 +65,8 @@ const AV = {
   ],
   outfit: [
     ['bleu', 'Costume et cravate'],
+    ['tailleur', 'Tailleur et chemisier'],
+    ['robe', 'Robe'],
     ['chemise', 'Chemise'],
     ['polo', 'Polo'],
     ['tshirt', 'T-shirt'],
@@ -73,6 +88,8 @@ const AV = {
   acc: [
     ['aucun', 'Rien', 0],
     ['crayon', 'Stylo à l’oreille', 0],
+    ['boucles', 'Boucles d’oreilles', 0],
+    ['collier', 'Collier de perles', 1],
     ['lunettes', 'Lunettes', 2],
     ['casquette', 'Casquette', 3],
     ['antibruit', 'Casque audio de visio', 5],
@@ -82,6 +99,8 @@ const AV = {
   bg: ['#ffcf1a', '#90caf9', '#a5d6a7', '#f48fb1', '#ffab91', '#ce93d8', '#80deea', '#eeeeee']
 };
 const AVDEF = {
+  genre: 'h',
+  lips: 'nat',
   skin: 1,
   face: 'ovale',
   eyes: 'points',
@@ -116,6 +135,12 @@ function avatarSvg(a, size = 120) {
     acc = '',
     body = '';
   // cheveux arrière
+  if (a.hair === 'carre')
+    back += `<path d="M${cx - fw - 5} ${cy - 8} Q${cx - fw - 8} ${cy + 18} ${cx - fw + 2} ${cy + 24} L${cx + fw - 2} ${cy + 24} Q${cx + fw + 8} ${cy + 18} ${cx + fw + 5} ${cy - 8} Z" fill="${hc}" stroke="#1d2b4f" stroke-width="2"/>`;
+  if (a.hair === 'frange')
+    back += `<path d="M${cx - fw - 4} ${cy - 6} Q${cx - fw - 10} ${cy + 46} ${cx - fw + 4} ${cy + 56} L${cx + fw - 4} ${cy + 56} Q${cx + fw + 10} ${cy + 46} ${cx + fw + 4} ${cy - 6} Z" fill="${hc}" stroke="#1d2b4f" stroke-width="2"/>`;
+  if (a.hair === 'chignon')
+    back += `<circle cx="${cx}" cy="${cy - fh - 8}" r="13" fill="${hc}" stroke="#1d2b4f" stroke-width="2"/>`;
   if (a.hair === 'long')
     back += `<path d="M${cx - fw - 4} ${cy - 6} Q${cx - fw - 10} ${cy + 46} ${cx - fw + 4} ${cy + 56} L${cx + fw - 4} ${cy + 56} Q${cx + fw + 10} ${cy + 46} ${cx + fw + 4} ${cy - 6} Z" fill="${hc}" stroke="#1d2b4f" stroke-width="2"/>`;
   if (a.hair === 'queue')
@@ -137,10 +162,23 @@ function avatarSvg(a, size = 120) {
     body += `<path d="M46 96 Q60 112 74 96" fill="${dark}" stroke="#1d2b4f" stroke-width="2.5"/><path d="M55 104 L54 124 M65 104 L66 124" stroke="#fafafa" stroke-width="2.2" stroke-linecap="round"/><path d="M42 126 Q60 120 78 126 L78 140 L42 140Z" fill="${dark}" stroke="#1d2b4f" stroke-width="1.5"/>`;
   if (a.outfit === 'chemise')
     body += `<path d="M46 96 L56 108 L60 100 L64 108 L74 96" fill="#fff" stroke="#1d2b4f" stroke-width="2"/><path d="M60 104 L60 140" stroke="#1d2b4f" stroke-width="1.5"/>${[114, 124, 134].map(y => `<circle cx="63" cy="${y}" r="1.6" fill="#1d2b4f"/>`).join('')}`;
+  if (a.outfit === 'tailleur')
+    body += `<path d="M49 96 L60 116 L71 96" fill="#fff" stroke="#1d2b4f" stroke-width="2"/><path d="M52 98 Q60 104 68 98" fill="none" stroke="#cfd8dc" stroke-width="2"/><path d="M42 96 L53 124 L60 116 M78 96 L67 124 L60 116" fill="${dark}" stroke="#1d2b4f" stroke-width="2"/><circle cx="60" cy="128" r="1.8" fill="#1d2b4f"/><circle cx="60" cy="135" r="1.8" fill="#1d2b4f"/>`;
+  if (a.outfit === 'robe')
+    body += `<path d="M46 96 Q60 114 74 96" fill="${sk}" stroke="#1d2b4f" stroke-width="2.2"/><path d="M30 126 Q60 120 90 126" fill="none" stroke="${dark}" stroke-width="4"/>`;
   if (a.outfit === 'polo')
     body += `<path d="M47 96 L57 106 L60 100 L63 106 L73 96" fill="${dark}" stroke="#1d2b4f" stroke-width="2"/><path d="M60 100 L60 118" stroke="#1d2b4f" stroke-width="1.5"/><circle cx="60" cy="110" r="1.6" fill="#1d2b4f"/><circle cx="60" cy="116" r="1.6" fill="#1d2b4f"/>`;
   if (a.outfit === 'gilet')
     body += `<path d="M48 96 Q60 108 72 96" fill="${sk}" stroke="#1d2b4f" stroke-width="2"/><path d="M22 140 Q24 108 44 99 L54 140Z M98 140 Q96 108 76 99 L66 140Z" fill="#c6ff00" stroke="#1d2b4f" stroke-width="2"/><path d="M26 124 L52 124 M68 124 L94 124 M27 132 L53 132 M67 132 L93 132" stroke="#cfd8dc" stroke-width="3.5"/>`;
+  if (a.hair === 'tresse')
+    body +=
+      [0, 1, 2, 3, 4]
+        .map(
+          k =>
+            `<ellipse cx="${cx + fw - 6 + k * 1.5}" cy="${cy + 14 + k * 11}" rx="6.5" ry="7" fill="${hc}" stroke="#1d2b4f" stroke-width="1.8"/>`
+        )
+        .join('') +
+      `<path d="M${cx + fw - 1} ${cy + 66} l-3 8 l7 0z" fill="${hc}" stroke="#1d2b4f" stroke-width="1.5"/>`;
   // oreilles
   const ears = `<ellipse cx="${cx - fw}" cy="${cy + 2}" rx="6" ry="8" fill="${sk}" stroke="#1d2b4f" stroke-width="2"/><ellipse cx="${cx + fw}" cy="${cy + 2}" rx="6" ry="8" fill="${sk}" stroke="#1d2b4f" stroke-width="2"/>`;
   // visage
@@ -165,9 +203,16 @@ function avatarSvg(a, size = 120) {
       .join('');
   if (a.eyes === 'clin')
     eyes = `<circle cx="${cx - ex}" cy="${ey}" r="3.4" fill="#1d2b4f"/><path d="M${cx + ex - 5} ${ey} L${cx + ex + 5} ${ey}" stroke="#1d2b4f" stroke-width="2.8" stroke-linecap="round"/>`;
+  if (a.genre === 'f')
+    eyes += [-1, 1]
+      .map(d => {
+        const x = cx + d * ex;
+        return `<path d="M${x + d * 3} ${ey - 3} l${d * 4} -4 M${x + d * 5} ${ey - 1} l${d * 5} -2" stroke="#1d2b4f" stroke-width="1.8" stroke-linecap="round"/>`;
+      })
+      .join('');
   const brows = `<path d="M${cx - ex - 6} ${ey - 9} Q${cx - ex} ${ey - 12} ${cx - ex + 6} ${ey - 9} M${cx + ex - 6} ${ey - 9} Q${cx + ex} ${ey - 12} ${cx + ex + 6} ${ey - 9}" fill="none" stroke="${a.hair === 'chauve' || a.hair === 'rase' ? bc : hc}" stroke-width="3" stroke-linecap="round"/>`;
   const nose = `<path d="M${cx} ${ey + 4} Q${cx + 4} ${ey + 12} ${cx - 1} ${ey + 13}" fill="none" stroke="#1d2b4f" stroke-width="2" stroke-linecap="round"/>`;
-  const mouth = `<path d="M${cx - 9} ${ey + 20} Q${cx} ${ey + 28} ${cx + 9} ${ey + 20}" fill="#fff" stroke="#1d2b4f" stroke-width="2.2" stroke-linecap="round"/>`;
+  const mouth = `<path d="M${cx - 9} ${ey + 20} Q${cx} ${ey + 28} ${cx + 9} ${ey + 20}" fill="${a.genre === 'f' && a.lips !== 'nat' ? (a.lips === 'rouge' ? '#d32f2f' : '#f06292') : '#fff'}" stroke="#1d2b4f" stroke-width="2.2" stroke-linecap="round"/>`;
   const cheeks = `<circle cx="${cx - 19}" cy="${ey + 13}" r="4.5" fill="#ff8a80" opacity=".35"/><circle cx="${cx + 19}" cy="${ey + 13}" r="4.5" fill="#ff8a80" opacity=".35"/>`;
   // barbe / moustache
   if (a.beard === 'moustache')
@@ -182,7 +227,15 @@ function avatarSvg(a, size = 120) {
   }
   // cheveux avant
   const top = cy - fh;
-  if (a.hair === 'court' || a.hair === 'long' || a.hair === 'queue')
+  if (a.hair === 'carre' || a.hair === 'frange')
+    hair = `<path d="M${cx - fw - 3} ${cy - 2} Q${cx - fw - 4} ${top - 12} ${cx} ${top - 9} Q${cx + fw + 4} ${top - 12} ${cx + fw + 3} ${cy - 2} L${cx + fw - 3} ${top + 17} Q${cx} ${top + 22} ${cx - fw + 3} ${top + 17} Z" fill="${hc}" stroke="#1d2b4f" stroke-width="2"/>`;
+  if (
+    a.hair === 'court' ||
+    a.hair === 'long' ||
+    a.hair === 'queue' ||
+    a.hair === 'chignon' ||
+    a.hair === 'tresse'
+  )
     hair = `<path d="M${cx - fw - 2} ${cy - 4} Q${cx - fw - 4} ${top - 12} ${cx} ${top - 8} Q${cx + fw + 4} ${top - 12} ${cx + fw + 2} ${cy - 4} Q${cx + fw - 4} ${top + 10} ${cx + 8} ${top + 12} Q${cx - 6} ${top + 4} ${cx - fw + 6} ${top + 16} Z" fill="${hc}" stroke="#1d2b4f" stroke-width="2"/>`;
   if (a.hair === 'rase')
     hair = `<path d="M${cx - fw + 1} ${cy - 10} Q${cx} ${top - 10} ${cx + fw - 1} ${cy - 10} Q${cx} ${top + 4} ${cx - fw + 1} ${cy - 10}Z" fill="${hc}" opacity=".55"/>`;
@@ -212,6 +265,15 @@ function avatarSvg(a, size = 120) {
   // accessoires
   if (a.acc === 'crayon')
     acc = `<path d="M${cx + fw - 2} ${cy - 18} L${cx + fw + 16} ${cy + 6}" stroke="#ffb300" stroke-width="5" stroke-linecap="round"/><path d="M${cx + fw + 14} ${cy + 3} L${cx + fw + 19} ${cy + 10}" stroke="#1d2b4f" stroke-width="2.5" stroke-linecap="round"/>`;
+  if (a.acc === 'boucles')
+    acc = `<circle cx="${cx - fw - 1}" cy="${cy + 12}" r="3.2" fill="#ffc107" stroke="#1d2b4f" stroke-width="1.4"/><circle cx="${cx + fw + 1}" cy="${cy + 12}" r="3.2" fill="#ffc107" stroke="#1d2b4f" stroke-width="1.4"/>`;
+  if (a.acc === 'collier')
+    acc = [-12, -8, -4, 0, 4, 8, 12]
+      .map(
+        d =>
+          `<circle cx="${60 + d}" cy="${100 + Math.abs(d) * -0.25 + 4 - (Math.abs(d) > 8 ? 2 : 0)}" r="2.3" fill="#fafafa" stroke="#1d2b4f" stroke-width="1"/>`
+      )
+      .join('');
   if (a.acc === 'lunettes')
     acc = `<rect x="${cx - 24}" y="${ey - 8}" width="48" height="16" rx="7" fill="#b3e5fc" fill-opacity=".55" stroke="#1d2b4f" stroke-width="2.2"/><path d="M${cx - 24} ${ey - 2} L${cx - fw} ${ey - 4} M${cx + 24} ${ey - 2} L${cx + fw} ${ey - 4}" stroke="#1d2b4f" stroke-width="2"/>`;
   if (a.acc === 'casquette')
@@ -224,7 +286,7 @@ function avatarSvg(a, size = 120) {
   }
   const hideHair =
     ['casque', 'casqueor', 'casquette'].includes(a.acc) &&
-    !['long', 'queue', 'afro', 'boucles'].includes(a.hair);
+    !['long', 'queue', 'afro', 'boucles', 'carre', 'frange', 'tresse'].includes(a.hair);
   return `<svg viewBox="0 0 120 140" width="${size}" height="${(size * 140) / 120}" class="avsvg"><defs><linearGradient id="avgold" x1="0" x2="1"><stop offset="0" stop-color="#fff59d"/><stop offset=".5" stop-color="#ffc107"/><stop offset="1" stop-color="#ff8f00"/></linearGradient><clipPath id="avclip"><circle cx="60" cy="70" r="70"/></clipPath></defs><g clip-path="url(#avclip)"><rect width="120" height="140" fill="${AV.bg[a.bg]}"/>${back}${body}${ears}${head}${cheeks}${brows}${eyes}${nose}${mouth}${beard}${hideHair ? '' : hair}${acc}</g></svg>`;
 }
 function avatarEditor(back = home) {
@@ -244,20 +306,36 @@ function avatarEditor(back = home) {
     `<div class="avopts">${arr
       .map(([v, n, need]) => {
         const lock = need && lv < need;
-        return `<button class="avopt ${a[key] === v ? 'on' : ''} ${lock ? 'lock' : ''}" data-ok="${key}" data-ov="${v}" ${lock ? `data-need="${need}"` : ''}>${avatarSvg({ ...a, [key]: v }, 64)}<span>${n}${lock ? ` · niv. ${need}` : ''}</span></button>`;
+        return `<button class="avopt ${a[key] === v ? 'on' : ''} ${lock ? 'lock' : ''}" data-ok="${key}" data-ov="${v}" ${lock ? `data-need="${need}"` : ''}>${avatarSvg(key === 'genre' ? withGenre(a, v) : { ...a, [key]: v }, 64)}<span>${n}${lock ? ` · niv. ${need}` : ''}</span></button>`;
       })
       .join('')}</div>`;
+  // changer de genre : on adapte coupe, barbe et tenue (tout reste modifiable ensuite)
+  const withGenre = (x, g) => {
+    const y = { ...x, genre: g };
+    if (g === 'f') {
+      y.beard = 'aucune';
+      if (['court', 'rase', 'herisse', 'meche', 'iroquoise', 'chauve'].includes(y.hair)) y.hair = 'carre';
+      if (y.outfit === 'bleu') y.outfit = 'tailleur';
+    } else {
+      if (['carre', 'frange', 'chignon', 'tresse'].includes(y.hair)) y.hair = 'court';
+      if (['tailleur', 'robe'].includes(y.outfit)) y.outfit = 'bleu';
+    }
+    return y;
+  };
+  const setGenre = g => Object.assign(a, withGenre(a, g));
   const draw = () => {
     const panel = {
-      tete: `<p class="mlab">Couleur de peau</p>${colRow('skin', AV.skin)}<p class="mlab">Forme du visage</p>${optRow('face', AV.face)}<p class="mlab">Les yeux</p>${optRow('eyes', AV.eyes)}<p class="mlab">Le fond</p>${colRow('bg', AV.bg)}`,
+      tete: `<p class="mlab">Je suis</p>${optRow('genre', AV.genre)}${a.genre === 'f' ? `<p class="mlab">Rouge à lèvres</p>${optRow('lips', AV.lips)}` : ''}<p class="mlab">Couleur de peau</p>${colRow('skin', AV.skin)}<p class="mlab">Forme du visage</p>${optRow('face', AV.face)}<p class="mlab">Les yeux</p>${optRow('eyes', AV.eyes)}<p class="mlab">Le fond</p>${colRow('bg', AV.bg)}`,
       cheveux: `<p class="mlab">Couleur</p>${colRow('hairCol', AV.hairCol)}<p class="mlab">Coupe</p>${optRow('hair', AV.hair)}`,
       barbe: `<p class="mlab">Couleur</p>${colRow('beardCol', AV.hairCol)}<p class="mlab">Style</p>${optRow('beard', AV.beard)}`,
       habits: `<p class="mlab">Couleur</p>${colRow('outCol', AV.outCol)}<p class="mlab">Tenue</p>${optRow('outfit', AV.outfit)}`,
       acc: `<p class="mlab">Gagne des niveaux pour débloquer les équipements !</p>${optRow('acc', AV.acc)}`
     }[tab];
     app.innerHTML = `<div class="wrap" style="--c:#1d2b4f"><button class="back" id="bk">${ic('back')} Retour</button>
-  <div class="avtop"><div class="avbig">${avatarSvg(a, 170)}</div><div><h2 style="margin:0">Mon avatar</h2><label class="mlab" style="display:block;margin-top:8px">Mon prénom<input id="nom" maxlength="20" value="${esc(a.nom || '')}" placeholder="ex. Kévin" class="avname"></label><p style="margin:6px 0 0;font-weight:700;color:var(--ink2)">Niveau ${lv} · ${S.xp} XP</p><button class="btn ghost" id="rnd" style="margin-top:8px">Au hasard</button></div></div>
-  <div class="avtabs">${TABS.map(([k, n]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}">${n}</button>`).join('')}</div>
+  <div class="avtop"><div class="avbig">${avatarSvg(a, 170)}</div><div><h2 style="margin:0">Mon avatar</h2><label class="mlab" style="display:block;margin-top:8px">Mon prénom<input id="nom" maxlength="20" value="${esc(a.nom || '')}" placeholder="ex. Kévin ou Inès" class="avname"></label><p style="margin:6px 0 0;font-weight:700;color:var(--ink2)">Niveau ${lv} · ${S.xp} XP</p><button class="btn ghost" id="rnd" style="margin-top:8px">Au hasard</button></div></div>
+  <div class="avtabs">${TABS.filter(([k]) => k !== 'barbe' || a.genre !== 'f')
+    .map(([k, n]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}">${n}</button>`)
+    .join('')}</div>
   <div class="card">${panel}</div>
   <div class="acts"><button class="btn y" id="ok">C'est moi !</button></div></div>`;
     $('#bk').onclick = () => go(back);
@@ -280,19 +358,28 @@ function avatarEditor(back = home) {
         (b.onclick = () => {
           if (b.dataset.need) return toast(`Débloqué au niveau ${b.dataset.need} : continue à réviser !`);
           a[b.dataset.ok] = b.dataset.ov;
+          if (b.dataset.ok === 'genre') setGenre(b.dataset.ov);
           draw();
         })
     );
     $('#nom').oninput = e => (a.nom = e.target.value.trim());
     $('#rnd').onclick = () => {
+      setGenre(pick(['h', 'f']));
       a.skin = ri(0, AV.skin.length - 1);
       a.face = pick(AV.face)[0];
       a.eyes = pick(AV.eyes)[0];
-      a.hair = pick(AV.hair)[0];
+      a.hair = pick(
+        a.genre === 'f'
+          ? ['long', 'queue', 'boucles', 'afro', 'carre', 'frange', 'chignon', 'tresse', 'court']
+          : AV.hair.map(x => x[0])
+      );
       a.hairCol = ri(0, 7);
-      a.beard = pick(AV.beard)[0];
+      a.beard = a.genre === 'f' ? 'aucune' : pick(AV.beard)[0];
+      a.lips = pick(AV.lips)[0];
       a.beardCol = a.hairCol;
-      a.outfit = pick(AV.outfit)[0];
+      a.outfit = pick(
+        AV.outfit.filter(o => (a.genre === 'f' ? o[0] !== 'bleu' : !['tailleur', 'robe'].includes(o[0])))
+      )[0];
       a.outCol = ri(0, AV.outCol.length - 1);
       a.acc = pick(AV.acc.filter(x => !x[2] || x[2] <= lv))[0];
       a.bg = ri(0, AV.bg.length - 1);
