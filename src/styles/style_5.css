@@ -1,0 +1,525 @@
+/* Mise en page du cahier (partie 5/7) */
+.flashfb.ok {
+  background: var(--ok);
+  color: #fff;
+  font-size: 56px;
+  padding: 4px 26px;
+}
+.flashfb.ko {
+  background: var(--ko);
+  color: #fff;
+  font-size: 20px;
+}
+@keyframes ff {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.7);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.cwire {
+  height: 64px;
+  border-radius: 32px;
+  margin: 18px 0;
+  border: 3px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cwire span {
+  background: #fff;
+  color: #1d2b4f;
+  font:
+    900 26px Nunito,
+    system-ui,
+    sans-serif;
+  padding: 2px 14px;
+  border-radius: 8px;
+  letter-spacing: 0.06em;
+}
+.opts.c3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.opts.c3 .opt {
+  justify-content: center;
+  text-align: center;
+  padding: 14px 6px;
+}
+.memw {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.memw span,
+.memw button {
+  font:
+    800 17px Nunito,
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.04em;
+  padding: 12px 6px;
+  border-radius: 10px;
+  border: 2px solid var(--ink);
+  background: var(--paper2);
+  color: var(--ink);
+  text-align: center;
+}
+.memw button {
+  cursor: pointer;
+}
+.memw button.on {
+  background: var(--volt2);
+  outline: 3px solid #00897b;
+}
+.memw button.good {
+  background: var(--ok);
+  color: #fff;
+}
+.memw button.bad {
+  background: var(--ko);
+  color: #fff;
+}
+.memw button.miss {
+  border-style: dashed;
+  color: var(--ok);
+}
+.bigic svg {
+  width: 64px;
+  height: 64px;
+  color: var(--c);
+}
+.dots {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin: 12px 0;
+}
+.dots i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: var(--paper2);
+}
+.dots i.done {
+  background: var(--ok);
+}
+.dots i.cur {
+  background: var(--volt);
+}
+.age {
+  font-family: 'Patrick Hand', system-ui, sans-serif;
+  font-size: 84px;
+  line-height: 1;
+  color: var(--c);
+}
+.age small {
+  font-size: 28px;
+  color: var(--ink);
+}
+.scores {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+  text-align: left;
+}
+.scores div {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 2px solid var(--line2);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.scores div span {
+  position: relative;
+  z-index: 1;
+  font-weight: 800;
+  display: flex;
+  flex-direction: column;
+}
+.scores div span svg {
+  width: 18px;
+  height: 18px;
+  display: inline;
+}
+.scores div small {
+  font-weight: 600;
+  color: var(--ink2);
+  font-size: 12.5px;
+}
+.scores div b {
+  position: relative;
+  z-index: 1;
+  font:
+    800 22px Nunito,
+    system-ui,
+    sans-serif;
+}
+.scores div i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--c) 16%, transparent);
+}
+.hist {
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+  height: 110px;
+  padding: 6px;
+  border: 2px solid var(--line2);
+  border-radius: 10px;
+}
+.hist div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  height: 100%;
+}
+.hist i {
+  display: block;
+  width: 100%;
+  background: var(--c);
+  border-radius: 4px 4px 0 0;
+  min-height: 4px;
+}
+.hist small {
+  font-weight: 800;
+  font-size: 12px;
+}
+.pickact {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+.pickact button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+  padding: 10px 8px;
+  border-radius: 10px;
+  border: 2px solid var(--line2);
+  background: var(--paper2);
+  color: var(--ink);
+  font:
+    700 14px Nunito,
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+.pickact button svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.pickact button.on {
+  border-color: #00897b;
+  background: color-mix(in srgb, #00897b 14%, var(--paper2));
+}
+.pickact em {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  background: #00897b;
+  color: #fff;
+  font-style: normal;
+  font-weight: 900;
+  font-size: 13px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.anec {
+  background: var(--paper2);
+  border: 3px solid var(--ink);
+  border-radius: var(--r);
+  padding: 20px;
+  margin: 18px 0;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.anec h3 {
+  font-family: 'Patrick Hand', system-ui, sans-serif;
+  font-size: 30px;
+  margin: 10px 0 8px;
+  line-height: 1.1;
+}
+.anec p {
+  font-size: 18px;
+  line-height: 1.55;
+  margin: 0 0 10px;
+}
+.anec small {
+  color: var(--ink2);
+  font-weight: 800;
+}
+.game.big.day {
+  background: #ffcf1a;
+  color: #1d2b4f;
+}
+.game.big.day small {
+  color: #1d2b4f;
+}
+.game.big.day .gi {
+  background: #fff8;
+  color: #1d2b4f;
+}
+
+/* --- banc de câblage v2 --- */
+.bench-w {
+  max-width: 760px;
+}
+.boardwrap {
+  overflow-x: auto;
+}
+.bench svg.board {
+  min-width: 340px;
+}
+.bench svg.board.live {
+  background: radial-gradient(circle at 50% 0, rgba(255, 212, 0, 0.08), transparent 70%);
+}
+.dev text.dl {
+  font:
+    800 11.5px Nunito,
+    sans-serif;
+}
+.dev text.ds {
+  font:
+    700 10.5px Nunito,
+    sans-serif;
+  fill: var(--ink2);
+}
+.dev.on rect.box {
+  stroke: var(--ok);
+}
+.dev.act rect.box {
+  stroke-dasharray: 0;
+  filter: drop-shadow(0 2px 0 var(--ink));
+}
+.bulb {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.rock {
+  fill: var(--paper2);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.rockk {
+  fill: var(--ink2);
+}
+.rockk.on {
+  fill: #2e9d3a;
+}
+.spin {
+  animation: rot 1s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.spin.fast {
+  animation-duration: 0.45s;
+}
+.spinr {
+  animation: rot 1s linear infinite reverse;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.hum {
+  animation: shk 0.12s linear infinite;
+}
+@keyframes rot {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes shk {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(1.5px, -1px);
+  }
+}
+.term.pr0 circle.t {
+  fill: #d32f2f;
+  stroke-width: 3;
+}
+.term.pr1 circle.t {
+  fill: #111;
+  stroke-width: 3;
+}
+.wire.gw {
+  stroke-width: 8;
+  opacity: 0.75;
+  cursor: pointer;
+}
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  background: #ffc400;
+  border-bottom: 2.5px solid var(--ink);
+}
+.meter[hidden] {
+  display: none;
+}
+.lcd {
+  background: #c8d6b9;
+  border: 3px solid #1d2b4f;
+  border-radius: 8px;
+  font:
+    800 24px ui-monospace,
+    Menlo,
+    monospace;
+  color: #1d2b4f;
+  padding: 4px 10px;
+  min-width: 150px;
+  text-align: right;
+}
+.meter small {
+  font-weight: 800;
+  color: #1d2b4f;
+  font-size: 13px;
+}
+.toolhint {
+  margin: 0;
+  font-weight: 800;
+  font-size: 14px;
+  padding: 6px 2px;
+}
+.pickapp {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px;
+  border-top: 2px solid var(--line2);
+  align-items: center;
+}
+.pickapp b {
+  width: 100%;
+  font-size: 14px;
+}
+.pickapp button {
+  font:
+    700 13px Nunito,
+    sans-serif;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 2px solid var(--line2);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+.pickapp button.on {
+  border-color: var(--ink);
+  background: var(--volt2);
+}
+.modebar .btn {
+  padding: 8px 12px;
+  font-size: 14px;
+}
+.modebar .btn svg {
+  width: 16px;
+  height: 16px;
+}
+.journal {
+  margin-top: 12px;
+}
+.journal h4 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+.journal p {
+  margin: 0 0 5px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--paper2);
+  border: 1.5px solid var(--line2);
+  font-weight: 700;
+  font-size: 13.5px;
+}
+.journal p.ko {
+  background: var(--kobg);
+  border-color: var(--ko);
+  color: var(--ko);
+}
+.lvst {
+  color: #e6a800;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+/* --- diagnostic express --- */
+.call {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 6px 0 14px;
+}
+.bub {
+  max-width: 86%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-weight: 700;
+  font-size: 15.5px;
+  line-height: 1.4;
+  border: 2px solid var(--ink);
+}
+.bub.c {
+  align-self: flex-start;
+  background: var(--paper2);
+  border-bottom-left-radius: 4px;
+}
+.bub.m {
+  align-self: flex-end;
+  background: color-mix(in srgb, #5e35b1 18%, var(--paper2));
+  border-bottom-right-radius: 4px;
+}
+.qlist {
+  display: grid;
+  gap: 6px;
+}
+.qlist button {
+  text-align: left;
+  font:
+    700 14px Nunito,
+    sans-serif;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 2px solid var(--line2);
+  background: var(--paper2);
+  color: var(--ink);
+  cursor: pointer;
+}
+.qlist button:active {
+  border-color: #5e35b1;
+}
+/* --- atelier norme 3D --- */
+.iso {
+  background: linear-gradient(#eaf4f8, #fdfbf3);
+  border: 2.5px solid var(--ink);
+  border-radius: 16px;
+  overflow: hidden;
+}

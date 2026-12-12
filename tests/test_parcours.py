@@ -1,0 +1,53 @@
+import sys, os
+from playwright.sync_api import sync_playwright
+ROOT, OUT = sys.argv[1], sys.argv[2]; os.makedirs(OUT, exist_ok=True)
+dark = len(sys.argv) > 3
+errs = []; over = []
+with sync_playwright() as p:
+    b = p.chromium.launch(args=['--no-sandbox'])
+    ctx = b.new_context(viewport={'width': 375, 'height': 812}, device_scale_factor=2, is_mobile=True, has_touch=True, color_scheme='dark' if dark else 'light')
+    pg = ctx.new_page()
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.route('**/fonts.g*/**', lambda r: r.abort())
+    pg.goto('file://' + ROOT + '/index.html'); pg.wait_for_timeout(400)
+    def shot(name, js=None, full=False):
+        if js: pg.evaluate(js); pg.wait_for_timeout(250)
+        w = pg.evaluate('document.documentElement.scrollWidth')
+        if w > 376: over.append((name, w))
+        pg.screenshot(path=f'{OUT}/{name}.png', full_page=full)
+    shot('01_home', None, True)
+    for t in ['brain', 'work', 'relax']:
+        shot('02_tab_' + t, f"S.htab='{t}';home()", True)
+    pg.evaluate("S.htab='prep'")
+    shot('03_module_cours', "go(()=>modView('risques'))")
+    shot('04_module_jeux', "go(()=>modView('risques','jeux'))", True)
+    shot('05_play_mix', "go(()=>startGame(MODS.find(m=>m.id==='traitement'),'mix'))")
+    # répondre au premier QCM/question pour voir la correction
+    pg.evaluate("(()=>{const b=document.querySelector('.opt')||document.querySelector('.vfb button')||document.querySelector('.chip'); if(b) b.click();})()"); pg.wait_for_timeout(300)
+    shot('06_correction', None, True)
+    for k in ['risk', 'dda', 'crise', 'pca', 'acces', 'audit', 'b3']:
+        shot(f'10_{k}_home', f"go(()=>ATEL['{k}'].go(home))")
+        pg.evaluate("document.querySelector('#next').click()"); pg.wait_for_timeout(300)
+        shot(f'11_{k}_play', None, True)
+    shot('12_diag', "go(()=>diagCall(null, home))", True)
+    pg.evaluate("document.querySelector('[data-q]').click()"); pg.wait_for_timeout(200)
+    shot('12b_diag_q', None, True)
+    shot('13_proc', "go(()=>procHome(home))")
+    shot('14_annexe', "go(()=>symView(home))")
+    shot('15_exam_intro', "go(examIntro)")
+    shot('16_exam', "go(()=>exam(0.25))", True)
+    shot('17_brain', "go(()=>brainHome(home))", True)
+    shot('18_brain_color', "go(()=>runSeries({acts:['color'],mode:'free',title:'x'},home))")
+    pg.evaluate("document.querySelector('#go') && document.querySelector('#go').click()"); pg.wait_for_timeout(200)
+    shot('18b_color_play')
+    shot('19_zen', "go(()=>zen(home))", True)
+    shot('20_lecteur', "go(()=>lecteur(home))")
+    shot('21_avatar', "go(()=>avatarEditor(home))", True)
+    shot('22_cwx', "go(()=>cwxHome(home))")
+    shot('23_search', "go(()=>searchView(home,'propriétaire du risque'))", True)
+    shot('24_bilan', "go(()=>bilan(home))", True)
+    shot('25_asc', "go(()=>ascHome(home))")
+    shot('26_flash', "go(()=>flashView())")
+    shot('27_calc', "go(()=>play(genItems(MODS.flatMap(m=>m.gens||[]),3),{title:'c',back:home}))")
+    print('ERRORS', errs); print('OVERFLOW', over)
+    b.close()

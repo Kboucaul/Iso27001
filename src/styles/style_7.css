@@ -1,0 +1,456 @@
+/* Mise en page du cahier (partie 7/7) */
+.ytframe {
+  position: relative;
+  padding-top: 56.25%;
+}
+.ytframe iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.ytbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  background: var(--paper2);
+}
+.ytbar b {
+  font-size: 15px;
+}
+.ytbar .btn {
+  padding: 6px 12px;
+  font-size: 14px;
+}
+.ytgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+}
+.ytc {
+  position: relative;
+}
+.ytb {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+  padding: 0 0 8px;
+  border-radius: 12px;
+  border: 2px solid var(--line2);
+  background: var(--paper2);
+  color: var(--ink);
+  overflow: hidden;
+  cursor: pointer;
+  font: inherit;
+}
+.ytb img {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  display: block;
+  background: #ddd;
+}
+.ytb .ytic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16/9;
+  background: #c62828;
+  color: #fff;
+}
+.ytb .ytic svg {
+  width: 44px;
+  height: 44px;
+}
+.ytb span {
+  padding: 0 8px;
+  display: flex;
+  flex-direction: column;
+}
+.ytb b {
+  font-size: 14px;
+  line-height: 1.25;
+}
+.ytb small {
+  font-weight: 700;
+  color: var(--ink2);
+  font-size: 12px;
+}
+.ytx {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  font-weight: 900;
+  cursor: pointer;
+}
+.ytadd {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.ytadd input {
+  font:
+    700 15px Nunito,
+    sans-serif;
+  padding: 10px;
+  border-radius: 10px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+/* --- correction systématique --- */
+.fb .corr {
+  display: block;
+  margin-top: 8px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.fb .corr b {
+  color: inherit;
+}
+.fb .corrl {
+  margin: 4px 0 0;
+  padding-left: 20px;
+  font-weight: 600;
+}
+.fb .ex.course {
+  border-left: 3px solid #0d47a1;
+  padding-left: 8px;
+  margin-top: 8px;
+}
+.fb .ex.course small {
+  color: var(--ink2);
+}
+/* --- onglets de l'accueil --- */
+.htabs {
+  position: sticky;
+  top: 58px;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 16px 0 4px;
+  padding: 6px;
+  background: var(--paper2);
+  border: 2.5px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.htabs button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 2px;
+  border-radius: 11px;
+  border: 0;
+  background: transparent;
+  hyphens: auto;
+  font:
+    800 12px Nunito,
+    sans-serif;
+  color: var(--ink);
+  cursor: pointer;
+  line-height: 1.15;
+  text-align: center;
+}
+.htabs button svg {
+  width: 22px;
+  height: 22px;
+}
+/* Onglet actif : texte toujours bleu nuit sur le jaune, en clair comme en sombre */
+.htabs button.on {
+  background: var(--volt);
+  color: #1d2b4f;
+  box-shadow: inset 0 0 0 2px #1d2b4f;
+}
+.ytacct {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-top: 10px;
+  cursor: pointer;
+}
+.ytacct input {
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  flex: none;
+}
+.ytacct small {
+  font-weight: 600;
+  color: var(--ink2);
+}
+.todaybrain {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 2px dashed #00897b;
+  background: color-mix(in srgb, #00897b 8%, var(--paper2));
+}
+.todaybrain .tbi svg {
+  width: 26px;
+  height: 26px;
+  color: #00897b;
+  display: block;
+}
+.todaybrain .tbt {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  min-width: 0;
+}
+.todaybrain .tbt b {
+  font-size: 15px;
+}
+.todaybrain .tbt small {
+  font-weight: 700;
+  color: var(--ink2);
+  font-size: 12.5px;
+}
+.todaybrain .btn {
+  padding: 6px 12px;
+  font-size: 14px;
+  min-height: 38px;
+}
+.todaybrain .btn svg {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+/* ---- topbar : nom sur une ligne ---- */
+.logo {
+  white-space: nowrap;
+  flex-shrink: 1;
+  min-width: 0;
+}
+.lt2 {
+  white-space: nowrap;
+}
+@media (max-width: 400px) {
+  .logo {
+    font-size: 19px;
+    gap: 6px;
+  }
+  .stats {
+    gap: 4px;
+  }
+  .stat {
+    padding: 3px 6px;
+  }
+}
+/* ---- recherche ---- */
+.muted {
+  color: var(--ink2);
+  font-weight: 700;
+  font-size: 14px;
+}
+.srch input {
+  width: 100%;
+  margin: 10px 0 8px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 2.5px solid var(--ink);
+  background: var(--paper);
+  font-size: 17px;
+  font-weight: 700;
+}
+.sugg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sugg .chip {
+  min-height: 36px;
+  padding: 4px 10px;
+  font-size: 13.5px;
+}
+.sres {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+.sr {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  padding: 10px 12px 10px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--line2);
+  border-left: 6px solid var(--c);
+  background: var(--paper2);
+  line-height: 1.4;
+}
+.sr small {
+  font-weight: 800;
+  color: color-mix(in srgb, var(--c) 60%, var(--ink));
+  font-size: 12.5px;
+}
+.sr span {
+  font-size: 15px;
+}
+mark {
+  background: var(--volt2);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
+  box-shadow: inset 0 -2px 0 var(--volt);
+}
+.cours .found {
+  background: var(--volt2);
+  outline: 3px solid var(--volt);
+  border-radius: 6px;
+  transition: background 2s;
+}
+/* ---- bilan ---- */
+.bstats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 4px;
+}
+@media (min-width: 620px) {
+  .bstats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.bstats div {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--paper);
+  border: 2px solid var(--line2);
+}
+.bstats b {
+  font-size: 24px;
+  line-height: 1.1;
+}
+.bstats span {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink2);
+}
+.bh {
+  font-size: 22px;
+  margin: 14px 0 6px;
+}
+.bh small {
+  font-family: Nunito, sans-serif;
+  font-size: 13px;
+  color: var(--ink2);
+  font-weight: 700;
+}
+.heat {
+  width: 100%;
+  min-width: 250px;
+  max-width: 520px;
+  display: block;
+}
+.heat .hm0 {
+  fill: var(--line);
+}
+.heat .hm1 {
+  fill: color-mix(in srgb, var(--ok) 30%, var(--paper));
+}
+.heat .hm2 {
+  fill: color-mix(in srgb, var(--ok) 55%, var(--paper));
+}
+.heat .hm3 {
+  fill: color-mix(in srgb, var(--ok) 78%, var(--paper));
+}
+.heat .hm4 {
+  fill: var(--ok);
+}
+.mlist {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+}
+.mrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 34% 42px;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 4px;
+  text-align: left;
+  border-radius: 8px;
+}
+.mrow:hover {
+  background: var(--volt2);
+}
+.mrow .mt {
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.2;
+}
+.mrow .bar {
+  height: 10px;
+  color: var(--c);
+}
+.mrow .mp {
+  font-weight: 800;
+  font-size: 13px;
+  text-align: right;
+}
+.exsvg {
+  width: 100%;
+  max-width: 520px;
+  display: block;
+}
+.exsvg polyline {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2.5;
+}
+.exsvg circle {
+  fill: var(--blue);
+}
+.exsvg .ten {
+  stroke: var(--ko);
+  stroke-dasharray: 4 4;
+  stroke-width: 1.5;
+}
+.exsvg text {
+  font:
+    700 11px Nunito,
+    sans-serif;
+  fill: var(--ink2);
+}
+.exsvg .tv {
+  fill: var(--blue);
+  font-size: 13px;
+}
+.recs {
+  margin: 10px 0 0;
+  padding-left: 20px;
+  line-height: 1.7;
+}
+.bkage {
+  margin: 0 0 10px;
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--ok);
+}
+.bkage.late {
+  color: var(--ko);
+}
