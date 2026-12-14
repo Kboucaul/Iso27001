@@ -27,6 +27,9 @@ Site : https://kboucaul.github.io/iso27001/
 - **Format examen dans chaque module** : la série conseillée enchaîne des QCM à 3 choix (dont des « À la fois A et B »
   à options fixes, des phrases à compléter et des questions négatives), des vrai ou faux, des matrices des risques
   (menace, vulnérabilité, critères C/I/D) et 2 questions d'étude de cas. « Tout mélangé » est surtout au format examen.
+- **Bouton « Cours » dans chaque exercice** (modules, examen blanc, Ascension, Audit éclair) : ouvre une fenêtre
+  flottante, comme la calculatrice, sur le chapitre proche de la question. La recherche n'utilise que l'énoncé,
+  jamais la réponse : on est guidé « par là », sans que la réponse soit pointée.
 - **Cas pratiques à rédiger** : 18 exercices et devoirs autour d'une entreprise fictive, avec corrigé type et
   auto-évaluation par points clés.
 - **L'Ascension** : 500 questions choisies dans un réservoir de 10 000, du plus simple au plus dur.

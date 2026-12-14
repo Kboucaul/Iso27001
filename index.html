@@ -6198,6 +6198,132 @@ details.note summary {
 .cidb .opt b {
   font-size: 22px;
 }
+/* cours flottant pendant les exercices (45_cours_flottant.js) */
+.crsb {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 2px solid currentColor;
+  border-radius: 99px;
+  font:
+    800 13px Nunito,
+    system-ui,
+    sans-serif;
+  color: inherit;
+  background: var(--paper2);
+  cursor: pointer;
+}
+.crsb svg {
+  width: 16px;
+  height: 16px;
+}
+.crsw {
+  position: fixed;
+  left: max(10px, env(safe-area-inset-left));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 69;
+  width: min(440px, calc(100vw - 20px));
+  border-radius: 18px;
+  border: 2.5px solid var(--ink);
+  background: var(--paper);
+  box-shadow:
+    0 4px 0 var(--ink),
+    0 12px 30px #0004;
+  overflow: hidden;
+}
+.crsw[hidden] {
+  display: none;
+}
+.crs-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  padding: 6px 8px 6px 12px;
+  background: var(--paper2);
+  border-bottom: 2px solid var(--line2);
+}
+.crs-h b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  min-width: 0;
+}
+.crs-h b span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.crs-h svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.crs-h > span {
+  display: flex;
+  gap: 2px;
+  flex: none;
+}
+.crs-h button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--ink);
+}
+.crs-sc {
+  max-height: min(50vh, 480px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 12px 14px;
+}
+.crs-sc .cours {
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+  background: none;
+}
+.crs-here {
+  background: var(--volt2);
+  border-radius: 8px;
+  padding: 2px 6px;
+  margin-left: -6px;
+}
+.crsw .crs-pill {
+  display: none;
+}
+.crsw.mini {
+  width: auto;
+  border-radius: 99px;
+  box-shadow:
+    0 3px 0 var(--ink),
+    0 8px 20px #0003;
+}
+.crsw.mini .crs-body {
+  display: none;
+}
+.crsw.mini .crs-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 6px 14px 6px 12px;
+  font-weight: 900;
+  font-size: 15px;
+  color: var(--ink);
+}
+.crs-pill svg {
+  width: 22px;
+  height: 22px;
+}
 
 </style>
 </head>
@@ -25379,6 +25505,167 @@ atelReg('crise', {
       open: crPlay
     })
 });
+
+// ─── src/60-outils/45_cours_flottant.js ───
+/**
+ * Cours flottant pendant les exercices
+ *
+ * Chaque exercice (modules, examen blanc, Ascension, Audit éclair…) reçoit un bouton « Cours » dans sa barre de titre.
+ * Il ouvre une fenêtre flottante, comme la calculatrice, avec le cours du module placé au début du chapitre
+ * le plus proche de la question. La recherche n'utilise que l'énoncé (jamais la réponse ni l'explication) :
+ * on montre « par là », pas la ligne qui donne la réponse. Toucher en dehors réduit la fenêtre en pastille.
+ */
+
+// Chapitre (titre « # » du cours) le plus proche de l'énoncé, sans regarder la réponse
+function coursNear(it) {
+  const { L, idf } = cIdx(),
+    mid = it._m || (it.m && it.m.id);
+  const stem = String(it.t || '')
+    .replace(/\[[^\]]*\]/g, ' ') // trous : on retire les mots à trouver
+    .replace(/\{[^}]*\}/g, ' ') // trouve l'erreur : on retire la paire faux|correct
+    .replace(/^Étude de cas « [^»]+ » : /, '');
+  const q = new Set(tokz(stem));
+  const mods = mid && MODS.some(m => m.id === mid) ? [mid] : null;
+  // score par chapitre : somme des meilleures lignes du chapitre
+  const byH = new Map();
+  for (const l of L) {
+    if (mods && !mods.includes(l.m)) continue;
+    let s = 0;
+    q.forEach(w => l.tk.has(w) && (s += idf(w)));
+    const key = l.m + '|' + chap(l.m, l.h),
+      v = byH.get(key) || { max: 0, sum: 0 };
+    v.max = Math.max(v.max, s);
+    v.sum += s;
+    byH.set(key, v);
+  }
+  let best = null,
+    bs = 0;
+  byH.forEach((v, k) => {
+    const s = v.max + v.sum * 0.15;
+    if (s > bs) ((bs = s), (best = k));
+  });
+  if (best && bs >= 3) {
+    const [m, h] = best.split('|');
+    return { m, h };
+  }
+  return mid && MODS.some(m => m.id === mid) ? { m: mid, h: '' } : null;
+}
+// titre du chapitre (niveau « # ») qui contient une sous-section
+const CHAPS = {};
+function chap(mid, h) {
+  if (!CHAPS[mid]) {
+    const map = {};
+    let cur = '';
+    for (const ln of MODS.find(m => m.id === mid).cours.split('\n')) {
+      const t = ln.trim();
+      if (!t.startsWith('#')) continue;
+      const name = t
+        .replace(/^#+\s*/, '')
+        .replace(/^\d+\.\s*/, '')
+        .replace(/\*/g, '');
+      if (/^#\s/.test(t)) cur = name;
+      map[name] = cur || name;
+    }
+    CHAPS[mid] = map;
+  }
+  return CHAPS[mid][h] || h;
+}
+const normH = s =>
+  String(s)
+    .replace(/^\d+\.\s*/, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+
+function coursOpen(target) {
+  if (!target) return;
+  const m = MODS.find(x => x.id === target.m);
+  if (!m) return;
+  let el = document.getElementById('crsw');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'crsw';
+    el.className = 'crsw';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-label', 'Cours');
+    el.innerHTML = `<button class="crs-pill" id="crspill" aria-label="Rouvrir le cours">${ic('book')}<span>Cours</span></button>
+<div class="crs-body"><div class="crs-h"><b>${ic('book')} <span id="crst"></span></b><span><button id="crsm" aria-label="Réduire" title="Réduire"><i class="calc-min"></i></button><button id="crsx" aria-label="Fermer" title="Fermer">${ic('x')}</button></span></div>
+<div class="crs-sc" id="crssc"></div></div>`;
+    document.body.append(el);
+    el.crsMini = on => el.classList.toggle('mini', on);
+    el.querySelector('#crsx').onclick = () => (el.hidden = true);
+    el.querySelector('#crsm').onclick = () => el.crsMini(true);
+    el.querySelector('#crspill').onclick = () => el.crsMini(false);
+    // toucher en dehors : la fenêtre se réduit, la réponse reste cliquable
+    // déplacer la fenêtre par son en-tête
+    const head = el.querySelector('.crs-h');
+    head.onpointerdown = e => {
+      if (e.target.closest('button')) return;
+      const r = el.getBoundingClientRect(),
+        dx = e.clientX - r.left,
+        dy = e.clientY - r.top;
+      head.setPointerCapture(e.pointerId);
+      head.onpointermove = mv => {
+        el.style.left = Math.max(4, Math.min(innerWidth - r.width - 4, mv.clientX - dx)) + 'px';
+        el.style.top = Math.max(4, Math.min(innerHeight - 60, mv.clientY - dy)) + 'px';
+        el.style.bottom = 'auto';
+      };
+      head.onpointerup = () => (head.onpointermove = null);
+    };
+    document.addEventListener(
+      'pointerdown',
+      e => {
+        if (el.hidden || el.classList.contains('mini') || el.contains(e.target)) return;
+        if (e.target.closest && e.target.closest('.crsb')) return;
+        el.crsMini(true);
+      },
+      true
+    );
+  }
+  el.hidden = false;
+  el.crsMini(false);
+  const sc = el.querySelector('#crssc');
+  if (el.dataset.m !== m.id) {
+    sc.innerHTML = `<article class="cours">${md(m.cours)}</article>`;
+    el.dataset.m = m.id;
+  }
+  el.querySelector('#crst').textContent = m.t;
+  sc.querySelectorAll('.crs-here').forEach(x => x.classList.remove('crs-here'));
+  const hs = [...sc.querySelectorAll('h1,h2,h3,h4')],
+    hit = target.h && hs.find(x => normH(x.textContent) === normH(target.h));
+  if (hit) {
+    hit.classList.add('crs-here');
+    sc.scrollTop += hit.getBoundingClientRect().top - sc.getBoundingClientRect().top - 6;
+  } else sc.scrollTop = 0;
+}
+
+// Bouton « Cours » ajouté à la barre de titre de chaque exercice
+const CRS_SKIP = ['ws', 'hang', 'mem', 'symf'];
+function crsAttach(it, h) {
+  if (!it || CRS_SKIP.includes(it.k) || !h || !h.closest) return;
+  const card = h.closest('.card') || h.parentElement,
+    kind = card && card.querySelector('.kind');
+  if (!kind || kind.querySelector('.crsb')) return;
+  const b = document.createElement('button');
+  b.className = 'crsb';
+  b.type = 'button';
+  b.innerHTML = `${ic('book')} Cours`;
+  b.setAttribute('aria-label', 'Ouvrir le cours à peu près au bon endroit');
+  b.onclick = () => coursOpen(coursNear(it));
+  kind.append(b);
+}
+for (const k of Object.keys(R)) {
+  const f = R[k];
+  R[k] = (it, h, done) => {
+    const r = f(it, h, done);
+    try {
+      crsAttach(it, h);
+    } catch (e) {
+      /* le bouton est un bonus : jamais bloquant */
+    }
+    return r;
+  };
+}
 
 // ─── src/40-ateliers/45_pca.js ───
 /**
