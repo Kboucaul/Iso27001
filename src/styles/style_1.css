@@ -521,3 +521,380 @@ th {
 .cours p {
   margin: 8px 0;
 }
+/* Mise en page du cahier (partie 2/7) */
+.cours ul {
+  margin: 6px 0;
+  padding-left: 20px;
+}
+.cours li {
+  margin: 3px 0;
+}
+.cours .key {
+  background: var(--volt2);
+  border-left: 6px solid var(--volt);
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin: 10px 0;
+  font-weight: 700;
+}
+.cours .warn {
+  background: var(--kobg);
+  border-left: 6px solid var(--ko);
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin: 10px 0;
+  font-weight: 700;
+}
+.cours .fx {
+  font-family: 'Patrick Hand';
+  font-size: 23px;
+  text-align: center;
+  padding: 8px 12px;
+  margin: 10px auto;
+  border: 2.5px solid var(--ink);
+  border-radius: 10px;
+  background: var(--paper);
+  width: fit-content;
+  max-width: 100%;
+}
+.cours .scroll {
+  margin: 10px 0;
+}
+.games {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 12px;
+}
+.game {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--r);
+  background: var(--paper2);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--c);
+  text-align: left;
+  min-height: 72px;
+}
+.game .gi {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--c) 18%, var(--paper2));
+  color: var(--c);
+  flex: none;
+}
+.game b {
+  display: block;
+  font-size: 17px;
+}
+.game small {
+  color: var(--ink2);
+  font-weight: 700;
+}
+.game.big {
+  grid-column: 1/-1;
+  background: var(--c);
+  color: var(--on, #fff);
+}
+.game.big .gi {
+  background: #fff3;
+  color: inherit;
+}
+.game.big small {
+  color: inherit;
+  opacity: 0.85;
+}
+
+/* --- joueur --- */
+.player {
+  max-width: 720px;
+  margin: 0 auto;
+  padding-bottom: 40px;
+}
+.phead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+}
+.phead .bar {
+  color: var(--c, var(--blue));
+  height: 16px;
+}
+.x {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 2px solid var(--line2);
+  background: var(--paper2);
+  flex: none;
+}
+.card {
+  background: var(--paper2);
+  border: 2.5px solid var(--ink);
+  border-radius: 18px;
+  padding: 18px 16px;
+  box-shadow: 5px 5px 0 var(--c, var(--ink));
+}
+.kind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Patrick Hand', 'Comic Neue', system-ui, sans-serif;
+  font-size: 21px;
+  color: color-mix(in srgb, var(--c, var(--blue)) 62%, var(--ink));
+}
+.kind svg {
+  width: 22px;
+  height: 22px;
+}
+.qt {
+  font-size: 19px;
+  font-weight: 800;
+  margin: 10px 0 14px;
+  line-height: 1.4;
+}
+.opts {
+  display: grid;
+  gap: 10px;
+}
+.opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  min-height: 52px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--line2);
+  background: var(--paper);
+  font-weight: 700;
+}
+.opt .l {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 2px solid currentColor;
+  font-family: 'Patrick Hand';
+  font-size: 19px;
+  flex: none;
+}
+.opt.ok {
+  border-color: var(--ok);
+  background: var(--okbg);
+  color: var(--ok);
+}
+.opt.ko {
+  border-color: var(--ko);
+  background: var(--kobg);
+  color: var(--ko);
+}
+.opt.sel {
+  border-color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 12%, var(--paper));
+}
+.vfrow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.vfrow .opt {
+  justify-content: center;
+  font-size: 22px;
+  font-family: 'Patrick Hand';
+  min-height: 70px;
+}
+.fb {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-weight: 700;
+  animation: pop 0.25s;
+}
+.fb.ok {
+  background: var(--okbg);
+  color: var(--ok);
+}
+.fb.ko {
+  background: var(--kobg);
+  color: var(--ko);
+}
+.fb .ex {
+  display: block;
+  color: var(--ink);
+  font-weight: 600;
+  margin-top: 4px;
+}
+@keyframes pop {
+  from {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+}
+.acts {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+/* trous */
+.holes {
+  font-size: 18px;
+  line-height: 2.3;
+  font-weight: 600;
+}
+.slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 84px;
+  min-height: 38px;
+  padding: 0 10px;
+  margin: 0 2px;
+  border-bottom: 3px dashed var(--blue);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--blue) 8%, transparent);
+  vertical-align: middle;
+  font-family: 'Patrick Hand';
+  font-size: 21px;
+  color: var(--blue);
+  line-height: 1;
+}
+.slot.cur {
+  outline: 3px solid var(--volt);
+}
+.slot.ok {
+  color: var(--ok);
+  border-color: var(--ok);
+  background: var(--okbg);
+}
+.slot.ko {
+  color: var(--ko);
+  border-color: var(--ko);
+  background: var(--kobg);
+}
+.bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 2px dashed var(--line2);
+}
+.chip {
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 10px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  font-weight: 800;
+  box-shadow: 0 2px 0 var(--ink);
+}
+.chip.used {
+  opacity: 0.25;
+  pointer-events: none;
+}
+.chip.sel {
+  background: var(--volt);
+  color: #1d2b4f;
+}
+/* relier */
+.cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.cols .opt {
+  min-height: 56px;
+  font-size: 15px;
+  padding: 8px 10px;
+}
+.opt.done {
+  border-color: var(--ok);
+  background: var(--okbg);
+  color: var(--ok);
+  pointer-events: none;
+}
+.opt.shake {
+  animation: shake 0.35s;
+  border-color: var(--ko);
+}
+@keyframes shake {
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
+/* erreur */
+.words {
+  font-size: 19px;
+  line-height: 2.2;
+  font-weight: 600;
+}
+.w {
+  display: inline;
+  padding: 4px 3px;
+  border-radius: 6px;
+  min-height: 44px;
+  cursor: pointer;
+  background: none;
+}
+.w:hover {
+  background: var(--volt2);
+}
+.w.ok {
+  background: var(--okbg);
+  color: var(--ok);
+  text-decoration: line-through;
+}
+.w.ko {
+  background: var(--kobg);
+  color: var(--ko);
+}
+.fix {
+  font-family: 'Patrick Hand';
+  font-size: 22px;
+  color: var(--ok);
+}
+/* ordre */
+.olist {
+  display: grid;
+  gap: 8px;
+  counter-reset: o;
+}
+.oitem {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 2px solid var(--line2);
+  background: var(--paper);
+  font-weight: 700;
+  min-height: 50px;
+}
+.oitem .n {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 800;
+  flex: none;
+}

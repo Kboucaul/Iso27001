@@ -1,7 +1,7 @@
 # Cahier de l'apprentissage · ISO 27001 Lead Implementer
 
 Application de révision de la certification **PECB ISO/IEC 27001 Lead Implementer** : cours complets, mini-jeux,
-ateliers simulés, Ascension de 10 000 questions et examen blanc au format de l'examen (80 QCM à 3 choix, 3 h, 70 %).
+ateliers simulés, Bulles de mots, Ascension de 500 questions et examen blanc au format de l'examen (80 QCM à 3 choix, 3 h, 70 %).
 Tout tient dans **un seul fichier HTML** (`index.html`), installable sur l'écran d'accueil d'un téléphone et utilisable hors ligne.
 
 Site : https://kboucaul.github.io/iso27001/
@@ -10,13 +10,18 @@ Site : https://kboucaul.github.io/iso27001/
 
 - **19 modules** rangés par domaine PECB (1 à 7), chacun avec cours, glossaire et au moins 45 exercices.
 - **Référentiel** : les 93 mesures de l'Annexe A (`CTRL`) et les articles 4 à 10 (`CLAUSES`), réutilisés partout.
-- **19 générateurs** de calculs (niveau de risque, ALE, ROSI, disponibilité, délais RGPD/NIS2, RPO, entropie…).
+- **27 générateurs** de calculs (niveau de risque, ALE, ROSI, disponibilité, délais RGPD/NIS2, RPO, MTTR, objectifs…),
+  avec l'inconnue qui change (on cherche tantôt le résultat, tantôt la donnée de départ).
 - **Ateliers à moteur de calcul** (30 scénarios chacun, solution de référence testée) : analyse de risques,
   Déclaration d'applicabilité, cellule de crise, sauvegardes et continuité, revue des droits d'accès.
-- **Audit** (45 constats, 30 missions), **Diagnostic express** (102 appels), **Annexe A en 3D** (10 pièces),
+- **Audit** (45 constats, 30 missions), **Diagnostic express** (70 situations, 174 appels, 4 niveaux, indices à demander), **Annexe A en 3D** (10 pièces),
   **Procédures** (12 procédures et leurs inverses).
-- **Cerveau de Lead Implementer** (12 mini-jeux, test d'âge, programme du jour), **mots croisés** à 3 niveaux,
-  **121 anecdotes** sourcées, espace lecteur YouTube, avatar.
+- **Audit éclair** (mini-jeux de réflexes, niveau de maturité de 0 à 5, programme du jour), **Bulles de mots**
+  (96 thèmes, 10 mondes, 400 niveaux), **mots croisés** à 3 niveaux, **121 anecdotes** sourcées,
+  lecteur YouTube avec mini-lecteur, calculatrice flottante.
+- **L'Ascension** : 500 questions choisies dans un réservoir de 10 000, du plus simple au plus dur.
+- **Compte en ligne** (facultatif) : photo et prénom, progression synchronisée entre appareils via Supabase
+  (table `profils_iso`, voir `supabase/installation.sql`). Le même compte sert aussi au Cahier Électricien.
 
 ## Organisation du code
 
@@ -35,7 +40,7 @@ src/
                          page du jour, examen blanc et études de cas, Annexe A, avatar, icônes
   40-ateliers/           registre des ateliers + un fichier par atelier (moteur, scénarios, interface)
   50-modes/              Ascension, Cerveau, détente et anecdotes, lecteur YouTube
-  60-outils/             recherche dans le cours, Mon bilan, sauvegarde par fichier
+  60-outils/             recherche dans le cours, Mon bilan, sauvegarde, calculatrice, compte en ligne
   99-demarrage/          premier affichage, une fois tout chargé
   styles/                mise en page (papier de cahier, clair et sombre), découpée en plusieurs fichiers
 ```
@@ -62,7 +67,7 @@ La première réponse d'un QCM est toujours la bonne (l'ordre est mélangé à l
 elle s'affiche dans la correction, avec le passage du cours retrouvé automatiquement (index TF-IDF).
 
 **L'Ascension garde toujours le même ordre** (graine fixe) : ajouter des exercices change l'ordre. Si tu veux le
-conserver, marque les nouveaux exercices avec `_new: true` (ils n'entrent pas dans les 10 000 questions).
+conserver, marque les nouveaux exercices avec `_new: true` (ils n'entrent pas dans le réservoir de l'Ascension).
 
 ## Ajouter un atelier
 
@@ -79,3 +84,7 @@ référence dans `tests/test_contenu.py`.
 
 Contenu basé sur l'ISO/IEC 27001:2022 (et son amendement 2024), l'ISO/IEC 27002:2022, l'ISO/IEC 27005:2022 et le
 guide du candidat PECB. Les titres des mesures sont reformulés : la norme officielle et le formateur font foi.
+
+## Droits
+
+© 2026 Kévin Boucault. Tous droits réservés : voir `LICENSE`.

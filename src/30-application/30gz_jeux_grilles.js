@@ -1,5 +1,5 @@
 /**
- * Moteurs de jeux (2/2) : mots croisés, mots mêlés, mot mystère, memory
+ * Mini-jeux (suite)
  */
 
 function buildCW(list) {
@@ -118,7 +118,7 @@ R.cw = (it, h, done) => {
         x = cells[k];
       if (!x) return '<div class="cwc b"></div>';
       const nb = B.placed.find(p => p.r === r && p.c === c);
-      return `<div class="cwc" data-k="${k}">${nb ? `<span class="nb">${nb.n}</span>` : ''}<input maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="case"></div>`;
+      return `<div class="cwc" data-k="${k}">${nb ? `<span class="nb">${nb.n}</span>` : ''}<input autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="case"></div>`;
     }
   ).join('')}</div></div>
  <div class="clues"><div><h4>Horizontalement →</h4><ol>${clue('h')}</ol></div><div><h4>Verticalement ↓</h4><ol>${clue('v')}</ol></div></div>
@@ -140,7 +140,20 @@ R.cw = (it, h, done) => {
     finished = false;
   $$('.cwc input', h).forEach(i => {
     const k = i.parentNode.dataset.k;
+    // La case garde toujours UNE lettre : taper dans une case pleine remplace la lettre.
+    let prev = '';
+    const advance = () => {
+      const cs2 = wcells(cur),
+        p = cs2.indexOf(k);
+      if (p >= 0 && p < cs2.length - 1) inp(cs2[p + 1]).focus();
+    };
+    const put = ch => {
+      i.value = prev = ch;
+      i.parentNode.classList.remove('ko', 'ok');
+      if (ch) advance();
+    };
     i.onfocus = () => {
+      prev = i.value;
       if (!cells[k].ws.includes(cur)) cur = cells[k].ws[0];
       hl();
     };
@@ -151,14 +164,27 @@ R.cw = (it, h, done) => {
         hl();
       }
     };
+    // cas général (Safari, Chrome) : on intercepte la lettre avant qu'elle s'ajoute
+    i.addEventListener('beforeinput', e => {
+      if (e.inputType !== 'insertText' || !e.data) return;
+      e.preventDefault();
+      const ch = norm(e.data).slice(-1);
+      if (ch) put(ch);
+    });
+    // secours (saisie prédictive, autres claviers) : on garde la lettre nouvellement tapée
     i.oninput = () => {
-      i.value = norm(i.value).slice(-1);
-      i.parentNode.classList.remove('ko', 'ok');
-      if (i.value) {
-        const cs2 = wcells(cur),
-          p = cs2.indexOf(k);
-        if (p >= 0 && p < cs2.length - 1) inp(cs2[p + 1]).focus();
-      }
+      const v = norm(i.value);
+      let ch = v;
+      if (v.length > 1)
+        ch =
+          (prev && v.startsWith(prev)
+            ? v.slice(prev.length)
+            : prev && v.endsWith(prev)
+              ? v.slice(0, -prev.length)
+              : v
+          ).slice(-1) || v.slice(-1);
+      if (ch) put(ch);
+      else i.value = prev = '';
     };
     i.onkeydown = e => {
       if (e.key === 'Backspace' && !i.value) {
@@ -332,7 +358,7 @@ R.hang = (it, h, done) => {
     `<svg viewBox="0 0 24 24" fill="none" stroke="${on ? 'var(--ink)' : 'var(--ko)'}" stroke-width="2" style="opacity:${on ? 1 : 0.4}">${on ? IC.fuse : IC.fuse + '<path d="M10 9l4 6"/>'}</svg>`;
   const draw = () => {
     const win = [...w].every(ch => got.has(ch));
-    h.innerHTML = `<div class="qt">Indice : ${esc(clue)}</div><div class="fuses" aria-label="${lives} fusibles restants">${Array.from({ length: 7 }, (_, i) => fuse(i < lives)).join('')}</div><div class="mystery">${[...w].map(ch => `<span>${got.has(ch) || over ? ch : ''}</span>`).join('')}</div><div class="kbd">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+    h.innerHTML = `<div class="qt">Indice : ${esc(clue)}</div><div class="fuses" aria-label="${lives} essais restants">${Array.from({ length: 7 }, (_, i) => fuse(i < lives)).join('')}</div><div class="mystery">${[...w].map(ch => `<span>${got.has(ch) || over ? ch : ''}</span>`).join('')}</div><div class="kbd">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
       .split('')
       .map(
         ch =>
@@ -386,7 +412,25 @@ R.mem = (it, h, done) => {
           if (pairOK(cards[a], cards[c])) {
             [a, c].forEach(j => $(`.mc[data-i="${j}"]`, h).classList.add('done'));
             up = [];
-            if (++got === it.p.length) done(moves <= it.p.length * 2 + 2, `Terminé en ${moves} coups.`);
+            if (++got === it.p.length) {
+              // Le Memory fait aussi appel à la chance : on ne perd jamais, on note le nombre de coups.
+              const n = it.p.length,
+                st = moves <= 2 * n ? 3 : moves <= 3 * n ? 2 : 1,
+                key = 'memcoups:' + n,
+                prev = S.best[key];
+              if (!prev || moves < prev) S.best[key] = moves;
+              save();
+              done(
+                true,
+                `Terminé en ${moves} coups (minimum possible : ${n}) ${'★'.repeat(st)}${'☆'.repeat(3 - st)}. ${
+                  !prev
+                    ? ''
+                    : moves < prev
+                      ? `Nouveau record, l'ancien était ${prev} coups.`
+                      : `Ton record : ${prev} coups.`
+                }`
+              );
+            }
           } else {
             lock = true;
             setTimeout(() => {

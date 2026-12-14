@@ -1,7 +1,9 @@
 /**
  * Mode Ascension
  *
- * 10 000 questions toujours dans le même ordre, de la plus simple à la plus difficile.
+ * 500 questions toujours dans le même ordre, de la plus simple à la plus difficile :
+ * 10 niveaux de 50, 20 % de vrai/faux (moitié vrais, moitié faux), surtout des QCM,
+ * des thèmes et des formes de questions qui varient sans cesse.
  */
 
 function mulberry32(a) {
@@ -22,12 +24,14 @@ function withSeed(seed, fn) {
     Math.random = o;
   }
 }
-const ASC_TARGET = 10000;
+const ASC_TARGET = 500; // questions de l'Ascension
+const ASC_POOL = 10000; // réservoir dans lequel on les choisit
+const ASC_PAL = 50; // un palier (et un niveau) tous les 50 étages
 let ASC_N = ASC_TARGET;
 let ASC = null;
 const strip = s => s.replace(/\*\*/g, '').replace(/\*/g, '').trim();
-const ASC_V = 2,
-  ASC_GCAP = 600;
+const ASC_V = 5,
+  ASC_GCAP = 400;
 const GCAP = { cycle: 40, matrice: 120, delai72: 150, amende: 150 };
 const MT = {
   fond: 1,
@@ -148,30 +152,22 @@ function coursQs(m) {
               )
             );
         }
-        out.push(
-          tag(
-            vf(
-              `Dans le tableau « ${tbH} », pour « ${r[0]} », la colonne « ${head[c]} » indique : ${a}.`,
-              true,
-              `Tableau du cours : ${m.t}`
-            ),
-            'vfTab',
-            tbPos,
-            0
-          )
-        );
-        out.push(
-          tag(
-            vf(
-              `Dans le tableau « ${tbH} », pour « ${r[0]} », la colonne « ${head[c]} » indique : ${dd[0]}.`,
-              false,
-              `Faux : c'est ${a}. Tableau du cours : ${m.t}`
-            ),
-            'vfTabF',
-            tbPos,
-            dig(a) ? 0.3 : 0
-          )
-        );
+        // un vrai/faux de temps en temps (1 case sur 5), plus souvent faux que vrai, pour équilibrer avec les vrai/faux écrits à la main (surtout vrais)
+        if (Math.random() < 0.2) {
+          const ok = Math.random() < 0.35;
+          out.push(
+            tag(
+              vf(
+                `Dans le tableau « ${tbH} », pour « ${r[0]} », la colonne « ${head[c]} » indique : ${ok ? a : dd[0]}.`,
+                ok,
+                ok ? `Vrai. Tableau du cours : ${m.t}` : `Faux : c'est ${a}. Tableau du cours : ${m.t}`
+              ),
+              ok ? 'vfTab' : 'vfTabF',
+              tbPos,
+              dig(a) ? 0.3 : 0
+            )
+          );
+        }
       }
     tb = null;
   };
@@ -220,26 +216,26 @@ function coursQs(m) {
       out.push(
         tag(q(`Complète la phrase du cours (${h || m.t}) : ${txt}`, [b, ...ds], src), 'cloze', pos, d)
       );
+      // un vrai/faux de temps en temps (1 phrase sur 5), plus souvent faux que vrai, pour équilibrer avec les vrai/faux écrits à la main (surtout vrais)
       const full = strip(body);
-      if (full.length <= 220 && !seenT.has(full)) {
+      if (full.length <= 220 && txt.length <= 220 && !seenT.has(full) && Math.random() < 0.2) {
         seenT.add(full);
-        out.push(tag(vf(`${h || m.t} : ${full}`, true, src), 'vfT', pos, 0));
-      }
-      if (txt.length <= 220)
-        ds.slice(0, 2).forEach(w =>
-          out.push(
-            tag(
-              vf(
-                `${h || m.t} : ${txt.replace('_____', w)}`,
-                false,
-                `Faux : il ne fallait pas « ${w} » mais « ${b} ». La phrase juste : ${full}`
-              ),
-              'vfF',
-              pos,
-              d
-            )
+        const ok = Math.random() < 0.35;
+        out.push(
+          tag(
+            ok
+              ? vf(`${h || m.t} : ${full}`, true, `Vrai. ${src}`)
+              : vf(
+                  `${h || m.t} : ${txt.replace('_____', ds[0])}`,
+                  false,
+                  `Faux : il ne fallait pas « ${ds[0]} » mais « ${b} ». La phrase juste : ${full}`
+                ),
+            ok ? 'vfT' : 'vfF',
+            pos,
+            d
           )
         );
+      }
     }
   });
   flushT();
@@ -251,9 +247,6 @@ const KB = {
   tableR: 1.8,
   vfTab: 0.3,
   vfTabF: 1.2,
-  glossVT: 0.4,
-  glossVF: 0.8,
-  qvf: 1,
   vfT: 0,
   glossTD: 0.6,
   vfS: 0.6,
@@ -279,6 +272,117 @@ function ascScore(it, m) {
   if (L > 150) s += 0.3;
   if (L > 250) s += 0.3;
   return s;
+}
+/**
+ * Transforme un calcul (num) en QCM : la bonne valeur + 3 erreurs classiques
+ * (facteur 2, facteur 10, √3 ou √2 oublié). Renvoie null si on ne trouve pas 3 leurres nets.
+ */
+function numToQcm(it) {
+  const r = +it.r;
+  if (!isFinite(r) || r <= 0) return null;
+  const dec = Number.isInteger(r) ? 0 : Math.abs(r) < 1 ? 3 : 2;
+  const fmt = v => v.toLocaleString('fr-FR', { maximumFractionDigits: dec }) + (it.u ? ' ' + it.u : '');
+  const good = fmt(r),
+    tol = Math.max(it.tol || 0.02, 0.02);
+  const seen = new Set([good]),
+    ds = [];
+  // conversions : erreurs de puissance de 10 ; calculs : erreurs de formule
+  const conv = /convert/i.test(it.t) || ['conv', 'convL'].includes(it.g);
+  const facts = conv
+    ? [10, 0.1, 100, 0.01, 1000, 0.001]
+    : [2, 0.5, 10, 0.1, Math.sqrt(3), 1 / Math.sqrt(3), Math.SQRT2, 1 / Math.SQRT2, 1.5, 0.75];
+  for (const f of shuf(facts)) {
+    const v = r * f;
+    if (Math.abs(v - r) / r <= tol * 2) continue;
+    const t = fmt(Number.isInteger(r) && v >= 1 ? Math.round(v) : v);
+    if (seen.has(t) || /^0( |$)/.test(t)) continue;
+    seen.add(t);
+    ds.push(t);
+    if (ds.length === 3) break;
+  }
+  if (ds.length < 3) return null;
+  return { ...q(it.t, [good, ...ds], it.x), g: it.g };
+}
+/**
+ * Choisit les 500 questions dans le réservoir P (trié du plus simple au plus dur).
+ * Chaque niveau de 50 prend sa tranche de difficulté et respecte des quotas :
+ * 10 vrai/faux (5 vrais, 5 faux), des calculs, trous, erreurs, symboles, multimètre,
+ * le reste en QCM pris tour à tour dans des formes différentes.
+ */
+function ascPick(P) {
+  const NL = 10,
+    per = ASC_TARGET / NL,
+    used = new Set(),
+    genUse = {},
+    modUse = {};
+  const QUOTA = { vfT: 5, vfF: 5, num: 5, trou: 2, err: 2, sym: 2, multi: 1 };
+  const QSRC = ['qcmS', 'cloze', 'glossTD', 'gen', 'table', 'glossDT', 'tableR'];
+  const QCAP = { qcmS: 12, cloze: 8, glossTD: 5, gen: 8, table: 4, glossDT: 3, tableR: 2 };
+  const slot = x => (x.k === 'vf' ? (x.v ? 'vfT' : 'vfF') : x.k === 'symq' || x.k === 'symf' ? 'sym' : x.k);
+  const ok = (x, lvMod, strict = true) =>
+    !used.has(x) &&
+    (lvMod[x.m.id] || 0) < (strict ? 3 : 5) &&
+    (!strict || (modUse[x.m.id] || 0) < 30) &&
+    !(x.g && (genUse[x.g] || 0) >= (strict ? 3 : 6));
+  const take = (x, lvMod, out) => {
+    used.add(x);
+    out.push(x);
+    lvMod[x.m.id] = (lvMod[x.m.id] || 0) + 1;
+    modUse[x.m.id] = (modUse[x.m.id] || 0) + 1;
+    if (x.g) genUse[x.g] = (genUse[x.g] || 0) + 1;
+  };
+  const all = shuf(P.slice());
+  const L = [];
+  for (let lv = 0; lv < NL; lv++) {
+    const a = Math.floor((lv * P.length) / NL),
+      b = Math.floor(((lv + 1) * P.length) / NL),
+      w = b - a;
+    // zones de recherche : la tranche de difficulté du niveau, ses voisines, puis tout le réservoir
+    const zones = [P.slice(a, b), P.slice(Math.max(0, a - w), a), P.slice(b, b + w), P.slice(0, a), all].map(
+      z => shuf(z.slice())
+    );
+    const out = [],
+      lvMod = {};
+    const fill = (pred, n, strict = true) => {
+      let got = 0;
+      for (const z of zones)
+        for (const x of z) {
+          if (got >= n || out.length >= per) return got;
+          if (pred(x) && ok(x, lvMod, strict)) {
+            take(x, lvMod, out);
+            got++;
+          }
+        }
+      return got;
+    };
+    // 1. les quotas de formes (dont 10 vrai/faux : 5 vrais, 5 faux)
+    for (const [sl, n] of Object.entries(QUOTA)) fill(x => slot(x) === sl, n);
+    // 2. les QCM, une forme après l'autre pour varier
+    const qc = {};
+    for (let round = 0, progress = true; out.length < per && progress; round++) {
+      progress = false;
+      for (const src of QSRC) {
+        if (out.length >= per || (qc[src] || 0) >= QCAP[src]) continue;
+        if (fill(x => x.k === 'qcm' && x.src === src, 1)) {
+          qc[src] = (qc[src] || 0) + 1;
+          progress = true;
+        }
+      }
+    }
+    // 3. si ça ne suffit pas : n'importe quelle question hors vrai/faux, contraintes assouplies
+    fill(x => x.k !== 'vf', per, false);
+    // ordre : du plus simple au plus dur, sans deux fois de suite le même thème ni la même forme
+    out.sort((x, y) => x.key - y.key);
+    let prev = null;
+    while (out.length) {
+      let i = out.findIndex(x => !prev || (x.m.id !== prev.m.id && slot(x) !== slot(prev)));
+      if (i < 0) i = out.findIndex(x => x.m.id !== prev.m.id);
+      if (i < 0) i = 0;
+      prev = out.splice(i, 1)[0];
+      L.push(prev);
+    }
+  }
+  return L;
 }
 function buildAsc() {
   return withSeed(20261212, () => {
@@ -320,9 +424,6 @@ function buildAsc() {
           m,
           'glossDT'
         );
-        add({ ...vf(`${t} : ${d}`, true, `Vocabulaire : ${m.t}`), pos }, m, 'glossVT');
-        const od = pick(ds);
-        add({ ...vf(`${t} : ${od}`, false, `Faux. ${t} : ${d}`), pos }, m, 'glossVF');
       });
       mx.forEach((e, ei) => {
         const src = {
@@ -335,26 +436,6 @@ function buildAsc() {
           tri: 'triS'
         }[e.k];
         if (src) add({ ...e, pos: ei / mx.length }, m, src);
-      });
-      mx.filter(e => e.k === 'qcm' && e.t.length < 200).forEach((e, ei) => {
-        const pos = ei / mx.length,
-          ok = Math.random() < 0.5,
-          w = ok ? e.a[0] : pick(e.a.slice(1));
-        add(
-          {
-            ...vf(
-              `Question : « ${e.t.replace(/\s*[?:]\s*$/, '')} ? » Réponse proposée : « ${w} ». Est-ce la bonne réponse ?`,
-              ok,
-              ok
-                ? e.x || `Oui, la bonne réponse est « ${e.a[0]} ».`
-                : `Non : la bonne réponse est « ${e.a[0]} ». ${e.x || ''}`
-            ),
-            _m: m.id,
-            pos
-          },
-          m,
-          'qvf'
-        );
       });
     }
     const modOfTh = { O: 'aorg', P: 'app', Ph: 'app', T: 'atech' };
@@ -370,15 +451,17 @@ function buildAsc() {
     );
     let live = gm.slice(),
       round = 0;
-    while (P.length < ASC_TARGET && live.length && round < ASC_GCAP) {
+    while (P.length < ASC_POOL && live.length && round < ASC_GCAP) {
       const next = [];
       for (const [g, m] of live) {
-        if (P.length >= ASC_TARGET) break;
-        if (round >= (GCAP[g] || 480)) continue;
+        if (P.length >= ASC_POOL) break;
+        if (round >= (GCAP[g] || 360)) continue;
         let got = false;
         for (let t = 0; t < 40 && !got; t++) {
-          const it = GENS[g]();
+          let it = GENS[g]();
           it.g = g;
+          // 7 calculs sur 10 deviennent des QCM (les autres restent à taper)
+          if (it.k === 'num' && Math.random() < 0.7) it = numToQcm(it) || it;
           got = add(it, m, 'gen');
         }
         if (got) next.push([g, m]);
@@ -394,42 +477,11 @@ function buildAsc() {
     Object.values(byM).forEach(a => a.forEach((x, i) => (x.lr = i / a.length)));
     P.forEach(x => (x.key = 0.6 * x.gr + 0.4 * x.lr));
     P.sort((a, b) => a.key - b.key);
-    // dans chaque tranche de 40 étages, on alterne les thèmes
-    const L = [];
-    for (let i = 0; i < P.length; i += 100) {
-      const blk = P.slice(i, i + 100),
-        by = new Map();
-      blk.forEach(x => {
-        const k = x.g || x.m.id;
-        if (!by.has(k)) by.set(k, []);
-        by.get(k).push(x);
-      });
-      const gs = [...by.values()];
-      while (gs.some(g => g.length)) for (const g of gs) if (g.length) L.push(g.shift());
-    }
-    // jamais plus de 2 questions du même module à la suite
-    for (let i = 2; i < L.length; i++) {
-      if (L[i].m.id === L[i - 1].m.id && L[i].m.id === L[i - 2].m.id) {
-        let j = i + 1;
-        while (j < L.length && L[j].m.id === L[i].m.id) j++;
-        if (j < L.length) L.splice(i, 0, L.splice(j, 1)[0]);
-        else {
-          // plus rien de différent après : on remonte cette question plus tôt, entre deux autres modules
-          const x = L.splice(i, 1)[0];
-          let k = i - 1;
-          while (
-            k > 1 &&
-            (L[k - 1].m.id === x.m.id ||
-              L[k].m.id === x.m.id ||
-              (k > 1 && L[k - 2].m.id === x.m.id && L[k - 1].m.id === x.m.id))
-          )
-            k--;
-          L.splice(k, 0, x);
-          i--;
-        }
-      }
-    }
-    ASC_N = Math.min(ASC_TARGET, L.length);
-    return L.slice(0, ASC_N);
+    const L = ascPick(P);
+    ASC_N = L.length;
+    return L;
   });
 }
+/**
+ * Ascension : écran d'accueil, reprise, mode chrono et déroulé d'une montée
+ */

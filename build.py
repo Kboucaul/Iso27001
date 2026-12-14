@@ -45,6 +45,7 @@ def bundle_css():
 
 
 HTML = """<!DOCTYPE html>
+<!-- © 2026 Kévin Boucault. Tous droits réservés. Reproduction ou réutilisation interdites sans autorisation écrite. -->
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -57,7 +58,7 @@ HTML = """<!DOCTYPE html>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#ffcf1a">
-<meta name="description" content="Cahier de l'apprentissage pour réussir la certification ISO/IEC 27001 Lead Implementer : cours, mini-jeux, ateliers simulés (risques, DdA, crise, sauvegardes, accès, audit), Annexe A en 3D, Ascension de 10 000 questions et examen blanc de 80 questions.">
+<meta name="description" content="Cahier de l'apprentissage pour réussir la certification ISO/IEC 27001 Lead Implementer : cours, mini-jeux, ateliers simulés (risques, DdA, crise, sauvegardes, accès, audit), Annexe A en 3D, Ascension de 500 questions, Bulles de mots et examen blanc de 80 questions.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap" rel="stylesheet">
 <style>

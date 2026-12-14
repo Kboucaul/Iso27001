@@ -45,7 +45,9 @@ JS = r"""async () => {
   // 3D
   { const sc = B3_LIST[1]; b3Play(sc, home); sc.r.o.forEach((o, i) => o[7] && click(`.chip[data-o="${i}"]`)); click('[data-o="0"]'); click('#rl'); click('#fin'); out.b3 = score(); }
   // diagnostic : bon diagnostic
-  { diagCall(null, home, DSC[0]); click('[data-q="perim"]'); click('#dg'); const c = DCASES[DSC[0].ci]; [...document.querySelectorAll('[data-o]')].find(b => b.textContent === c.diag).click(); out.diag = document.querySelector('#fb .fb').className; }
+  { diagCall(null, home, 0, DSC[0]); click('[data-q="perim"]'); const c = DCASES[DSC[0].ci]; const n0 = document.querySelectorAll('.call .msg').length; [...document.querySelectorAll('[data-o]')].find(b => b.textContent === c.diag).click(); out.diag = document.querySelector('#fb .fb').className + ' msgs:' + n0 + ' stars:' + document.querySelectorAll('#fb .fb .st, #fb .fb svg').length; }
+  // bulles : un niveau se lance
+  { bulPlayLevel(0, 1, home); out.bul = document.querySelectorAll('.bbl').length; }
   // procédures
   { procHome(home); click('[data-p="0"]'); out.proc = document.querySelector('.kind').textContent; }
   // sauvegarde/restauration du code

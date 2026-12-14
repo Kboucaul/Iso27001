@@ -338,3 +338,6 @@ R.num = (it, h, done) => {
   }, 50);
 };
 // --- mots croisés ---
+/**
+ * Moteurs de jeux (2/2) : mots croisés, mots mêlés, mot mystère, memory
+ */

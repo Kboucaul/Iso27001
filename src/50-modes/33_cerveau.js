@@ -1,7 +1,7 @@
 /**
- * Cerveau de Lead Implementer
+ * Audit éclair : le check-up quotidien du Lead Implementer
  *
- * 12 mini-jeux rapides, test d'âge du cerveau, programme du jour et séries à la carte (inspiré du Dr Kawashima).
+ * 12 mini-jeux rapides, test « Quel est ton niveau de maturité ? », audit éclair du jour et séries à la carte.
  */
 
 IC.brain =
@@ -117,7 +117,14 @@ function actCalc(ctx, end) {
   const draw = () => {
     busy = false;
     const [q, , u] = Q[i];
-    h.innerHTML = `<div class="kind">${ic('calc')} Calcul éclair · ${i + 1} / ${N}</div><div class="flashq">${esc(q).replace(/ (?=(k€|h|%|j)(\s|\.|,|$))/g, '&nbsp;')}</div><div class="kpv"><span id="v">${esc(v) || '&nbsp;'}</span> <small>${u}</small></div>
+    h.innerHTML = `<div class="kind">${ic('calc')} Calcul éclair · ${i + 1} / ${N}</div><div class="flashq">${esc(
+      q
+    )
+      .replace(/ (?=(k€|M€|h|%|j)(\s|\.|,|$))/g, '&nbsp;')
+      .replace(
+        / = /g,
+        '&nbsp;=&nbsp;'
+      )}</div><div class="kpv"><span id="v">${esc(v) || '&nbsp;'}</span> <small>${u}</small></div>
   <div class="kp">${['7', '8', '9', '4', '5', '6', '1', '2', '3', ',', '0', '⌫'].map(x => `<button data-x="${x}">${x}</button>`).join('')}</div><div class="acts"><button class="btn ghost" id="pass">Passer</button><button class="btn y" id="go">OK</button></div>`;
     $$('.kp button', h).forEach(
       b =>
@@ -330,243 +337,3 @@ function actMemo(ctx, end) {
   }, 250);
   $('#go', h).onclick = test;
 }
-
-// ---------- Vrai / faux en rafale ----------
-function actRafale(ctx, end) {
-  let pool = ascData()
-    .slice(0, 4500)
-    .filter(x => x.k === 'vf' && x.t.length < 160 && (!ctx.ids || ctx.ids.includes(x.m.id)));
-  if (pool.length < 30)
-    pool = ascData()
-      .slice(0, 4500)
-      .filter(x => x.k === 'vf' && x.t.length < 160);
-  const T = 45;
-  let g = 0,
-    b = 0,
-    t0 = Date.now(),
-    over = false;
-  const h = actFrame(ctx, 'Vrai ou faux en rafale', `<b id="tm">${T}</b><small>secondes</small>`);
-  const draw = () => {
-    if (over) return;
-    const it = pick(pool);
-    h.innerHTML = `<div class="kind">${ic('vf')} Rafale · ${g} juste${g > 1 ? 's' : ''}</div><div class="qt" style="min-height:96px">${esc(it.t)}</div><div class="vfrow"><button class="opt" data-v="1">Vrai</button><button class="opt" data-v="0">Faux</button></div>`;
-    let busy = false;
-    $$('[data-v]', h).forEach(
-      x =>
-        (x.onclick = () => {
-          if (over || busy) return;
-          busy = true;
-          $$('[data-v]', h).forEach(y => (y.disabled = true));
-          const good = (x.dataset.v === '1') === it.v;
-          good ? g++ : b++;
-          flash(h, good, it.v ? 'c’était VRAI' : 'c’était FAUX');
-          setTimeout(draw, good ? 150 : 1100);
-        })
-    );
-  };
-  ctx.tm = setInterval(() => {
-    const l = Math.max(0, T - (Date.now() - t0) / 1000),
-      e = $('#tm');
-    if (e) e.textContent = Math.ceil(l);
-    if (l <= 0 && !over) {
-      over = true;
-      clearInterval(ctx.tm);
-      end(
-        Math.round(clamp((g - b) / 15, 0, 1) * 100),
-        `${g} justes, ${b} erreur${b > 1 ? 's' : ''} en ${T} s`
-      );
-    }
-  }, 250);
-  draw();
-}
-
-// ---------- Activités basées sur les jeux existants ----------
-function actCw(ctx, end) {
-  const it = cwxGrid(0, ctx.ids),
-    h = actFrame(ctx, 'Mots croisés');
-  h.innerHTML = `<div class="kind">${ic('cw')} Mots croisés</div><div id="ex"></div>`;
-  R.cw(it, $('#ex'), (good, msg) => {
-    const sc = good ? 100 : /révélée/.test(msg || '') ? 0 : 50;
-    setTimeout(
-      () => end(sc, good ? 'grille réussie' : sc ? 'réussie avec beaucoup d’aide' : 'grille révélée'),
-      900
-    );
-  });
-}
-function actPairs(ctx, end) {
-  const ms = modsOf(ctx.ids);
-  let P = shuf(ms.flatMap(m => (m.gloss || []).filter(([t, d]) => t.length <= 22 && d.length <= 48))).slice(
-    0,
-    6
-  );
-  if (P.length < 6)
-    P = P.concat(shuf(ms.flatMap(m => m.ex.filter(e => e.k === 'rel').flatMap(r => r.p)))).slice(0, 6);
-  if (P.length < 6)
-    P = shuf(MODS.flatMap(m => (m.gloss || []).filter(([t, d]) => t.length <= 22 && d.length <= 48))).slice(
-      0,
-      6
-    );
-  const h = actFrame(ctx, 'Memory : mot et définition');
-  h.innerHTML = `<div class="kind">${ic('mem')} Memory · retrouve chaque mot et sa définition</div><div id="ex"></div>`;
-  R.mem({ k: 'mem', p: P.map(x => [x[0], x[1]]) }, $('#ex'), (good, msg) => {
-    const mv = +((msg || '').match(/(\d+) coups/) || [0, 30])[1];
-    setTimeout(
-      () => end(Math.round(clamp(100 - (mv - P.length) * 7, 0, 100)), `${mv} coups pour ${P.length} paires`),
-      700
-    );
-  });
-}
-function actQuiz(ctx, end) {
-  let pool = ascData()
-    .slice(1500, 8000)
-    .filter(x => x.k === 'qcm' && (!ctx.ids || ctx.ids.includes(x.m.id)));
-  if (pool.length < 10)
-    pool = ascData()
-      .slice(1500, 8000)
-      .filter(x => x.k === 'qcm');
-  runItems(ctx, 'Quiz express', shuf(pool).slice(0, 6), end);
-}
-const actKind = (k, n, title) => (ctx, end) =>
-  runItems(ctx, title, shuf(exPool([k], ctx.ids)).slice(0, n), end);
-
-const ACT = {
-  calc: {
-    n: 'Calcul éclair',
-    ic: 'calc',
-    d: '12 calculs de tête à taper au clavier',
-    speed: true,
-    run: actCalc
-  },
-  color: {
-    n: 'Couleurs de risque',
-    ic: 'matrix',
-    d: 'le niveau de risque d’après la couleur, sans te faire piéger par le mot',
-    speed: true,
-    run: actColor
-  },
-  sym: {
-    n: 'Mesure flash',
-    ic: 'shield',
-    d: '10 numéros de l’Annexe A à reconnaître vite',
-    speed: true,
-    run: actSym
-  },
-  memo: {
-    n: 'Mémoire de l’auditeur',
-    ic: 'book',
-    d: 'retiens 8 mots, retrouve-les parmi 16',
-    speed: true,
-    run: actMemo
-  },
-  rafale: {
-    n: 'Vrai ou faux en rafale',
-    ic: 'vf',
-    d: 'un maximum de bonnes réponses en 45 secondes',
-    speed: true,
-    run: actRafale
-  },
-  cw: { n: 'Mots croisés', ic: 'cw', d: 'une grille Apprenti', run: actCw },
-  pairs: { n: 'Memory mot ↔ définition', ic: 'mem', d: '6 paires à retrouver', run: actPairs },
-  quiz: { n: 'Quiz express', ic: 'qcm', d: '6 questions de QCM', run: actQuiz },
-  trou: {
-    n: 'Texte à trous',
-    ic: 'trou',
-    d: '2 textes à compléter',
-    run: actKind('trou', 2, 'Texte à trous')
-  },
-  err: { n: 'Trouve l’erreur', ic: 'err', d: '2 phrases piégées', run: actKind('err', 2, 'Trouve l’erreur') },
-  ord: {
-    n: 'Remets dans l’ordre',
-    ic: 'ord',
-    d: '2 procédures à ordonner',
-    run: actKind('ord', 2, 'Remets dans l’ordre')
-  },
-  theme: {
-    n: 'Le bon thème',
-    ic: 'org',
-    d: '12 mesures à ranger : organisationnelle, personnes, physique ou technologique',
-    speed: true,
-    run: actTheme
-  }
-};
-const BRAIN = ['calc', 'color', 'sym', 'memo', 'rafale'];
-
-// ---------- Enchaînement d'une série ----------
-function runSeries(cfg, back) {
-  const res = [],
-    n = cfg.acts.length;
-  let k = 0;
-  const ctx0 = { n, back, ids: cfg.ids || null };
-  const next = () => {
-    if (k >= n) return final();
-    const a = ACT[cfg.acts[k]];
-    if (n === 1) return start();
-    app.innerHTML = `<div class="wrap player" style="--c:#00897b"><div class="card res"><p class="mlab">${cfg.title} · activité ${k + 1} / ${n}</p><div class="bigic">${ic(a.ic)}</div><h2>${esc(a.n)}</h2><p style="font-weight:700">${esc(a.d)}</p>
-  <div class="dots">${cfg.acts.map((x, j) => `<i class="${j < k ? 'done' : j === k ? 'cur' : ''}"></i>`).join('')}</div>
-  <div class="acts" style="justify-content:center"><button class="btn ghost" id="q">Arrêter</button><button class="btn y" id="go">C'est parti !</button></div></div></div>`;
-    $('#q').onclick = () => go(back);
-    $('#go').onclick = start;
-  };
-  const start = () => {
-    const ctx = { ...ctx0, k };
-    let ended = false;
-    ACT[cfg.acts[k]].run(ctx, (sc, det) => {
-      clearInterval(ctx.tm);
-      if (ctx.stop || ended) return;
-      ended = true;
-      res.push({ id: cfg.acts[k], sc: clamp(sc, 0, 100), det });
-      k++;
-      next();
-    });
-  };
-  const final = () => {
-    const avg = res.reduce((a, r) => a + r.sc, 0) / res.length,
-      note = Math.round((avg / 5) * 2) / 2;
-    let head = '';
-    const B = S.brainS || (S.brainS = { hist: [], days: {}, best: {} });
-    res.forEach(r => (B.best[r.id] = Math.max(B.best[r.id] || 0, r.sc)));
-    if (cfg.mode === 'brain') {
-      const age = clamp(Math.round(20 + (100 - avg) * 0.6), 20, 80);
-      B.hist = B.hist
-        .filter(x => x.d !== today())
-        .concat([{ d: today(), age }])
-        .slice(-30);
-      head = `<p class="mlab">Âge de ton cerveau de Lead Implementer</p><div class="age">${age}<small> ans</small></div><p style="font-weight:800">${age <= 22 ? 'Cerveau de Lead Implementer chevronné ! Rien ne t’échappe.' : age <= 30 ? 'Très vif : les réflexes de l’auditeur sont là.' : age <= 42 ? 'Bon niveau. Encore un peu d’entraînement et tu rajeunis.' : age <= 60 ? 'Ça tourne, mais avec des non-conformités mineures. Entraîne-toi chaque jour !' : 'Ton cerveau demande une action corrective : refais le test demain.'}</p>`;
-    } else
-      head = `<p class="mlab">Note globale</p><div class="age">${fr(note)}<small> / 20</small></div><p style="font-weight:800">${note >= 16 ? 'Excellent travail !' : note >= 12 ? 'Bien joué, c’est solide.' : note >= 8 ? 'Pas mal, continue comme ça.' : 'On recommence demain, ça va venir.'}</p>`;
-    if (cfg.mode === 'day') {
-      B.days[today()] = Math.max(B.days[today()] || 0, note);
-    }
-    save();
-    bump(avg >= 50, Math.round(avg / 5));
-    app.innerHTML = `<div class="wrap player" style="--c:#00897b"><div class="card res">${head}
-  <div class="scores">${res.map(r => `<div><span>${ic(ACT[r.id].ic)} ${esc(ACT[r.id].n)}<small>${esc(r.det || '')}</small></span><b>${r.sc}</b><i style="width:${r.sc}%"></i></div>`).join('')}</div>
-  ${
-    cfg.mode === 'brain' && B.hist.length > 1
-      ? `<p class="mlab">Tes derniers tests</p><div class="hist">${B.hist
-          .slice(-10)
-          .map(
-            x =>
-              `<div title="${x.d}"><i style="height:${((80 - x.age) / 60) * 100}%"></i><small>${x.age}</small></div>`
-          )
-          .join('')}</div>`
-      : ''
-  }
-  <div class="acts" style="justify-content:center"><button class="btn" id="fin">Terminer</button><button class="btn y" id="re">${cfg.mode === 'day' ? 'Refaire le programme' : 'Recommencer'}</button></div></div></div>`;
-    $('#fin').onclick = () => go(back);
-    $('#re').onclick = () => go(() => runSeries(cfg, back));
-  };
-  next();
-}
-
-// ---------- Programme du jour ----------
-function dayPlan(d = today()) {
-  const seed = +d.replace(/-/g, '');
-  return withSeed(seed, () => {
-    const sp = shuf(BRAIN).slice(0, 2),
-      ct = shuf(Object.keys(ACT).filter(x => !BRAIN.includes(x))).slice(0, 3);
-    return shuf([...sp, ...ct]);
-  });
-}
-
-// ---------- L'accueil du cerveau ----------

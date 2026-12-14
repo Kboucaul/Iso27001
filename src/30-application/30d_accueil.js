@@ -1,7 +1,7 @@
 /**
  * Page d'accueil
  *
- * Couverture, onglets Préparation / Cerveau / Exercices et ateliers / Détente, plan sur 12 semaines, sauvegarde.
+ * Couverture, onglets Préparation / Audit éclair / Exercices et ateliers / Détente, plan sur 12 semaines, sauvegarde.
  */
 
 // Plan sur 12 semaines : [semaine début, fin, contenu, modules]
@@ -57,16 +57,16 @@ function home() {
   };
   app.innerHTML = `<div class="wrap">
  <section class="cover">
-  <button class="cover-av" id="avc" aria-label="Mon avatar">${avatarSvg(S.avatar, 96)}<span>${S.avatar ? 'Modifier' : 'Crée ton avatar'}</span></button>
+  <button class="cover-av" id="avc" aria-label="Ma photo">${avatarSvg(null, 96)}<span>${S.photo ? 'Modifier' : 'Ajouter ma photo'}</span></button>
   <h1>Mon cahier de l'apprentissage</h1>
-  <p class="hello">${S.avatar && S.avatar.nom ? `Salut ${esc(S.avatar.nom)}, ${S.avatar.genre === 'f' ? 'future' : 'futur'} Lead Implementer !` : S.avatar && S.avatar.genre === 'f' ? 'Future Lead Implementer' : 'Futur Lead Implementer'}</p>
+  <p class="hello">${S.nom ? `Salut ${esc(S.nom)}, en route vers la certification !` : 'En route vers la certification'}</p>
   <p>Toute la théorie de la certification ISO/IEC 27001 Lead Implementer en cours courts et en jeux : textes à trous, mots croisés, Annexe A, analyse de risques, cellule de crise, audit… Un peu chaque jour, et ça rentre.</p>
   <div class="prog"><span>${Math.round(p * 100)} % du programme</span><span class="bar"><i style="width:${Math.max(2, Math.round(p * 100))}%"></i></span></div>
   <div class="row"><button class="btn main" id="daily">${ic('sun')} Ma page du jour</button><button class="btn" id="exam">${ic('exam')} Examen blanc</button><button class="btn" id="flash">${ic('cards')} Fiches mémo</button></div>
  </section>
  <div class="htabs">${[
    ['prep', 'book', 'Préparation ISO 27001'],
-   ['brain', 'brain', 'Cerveau de LI'],
+   ['brain', 'audit', 'Audit éclair'],
    ['work', 'wrench', 'Exercices et ateliers'],
    ['relax', 'coffee', 'Détente']
  ]
@@ -81,12 +81,12 @@ function home() {
          const B = S.brainS || {},
            dn = (B.days || {})[today()],
            lastA = (B.hist || []).slice(-1)[0];
-         return `<h2 class="sec">Cerveau de Lead Implementer <small>le test du jour, quelques minutes chaque jour</small></h2>
+         return `<h2 class="sec">Audit éclair <small>ton check-up quotidien de Lead Implementer, quelques minutes par jour</small></h2>
  <div class="tools">
-  <button class="tool brain-t" id="tb-day">${ic('sun')}<span>Le test du jour${dn != null ? ' · fait ✓ ' + fr(dn) + '/20' : ''}<small>${dayPlan()
+  <button class="tool brain-t" id="tb-day">${ic('sun')}<span>Ton audit éclair du jour${dn != null ? ' · fait ✓ ' + fr(dn) + '/20' : ''}<small>${dayPlan()
     .map(x => ACT[x].n)
     .join(' · ')}</small></span></button>
-  <button class="tool" id="tb-age">${ic('brain')}<span>L'âge de ton cerveau<small>${lastA ? `dernier test : ${lastA.age} ans` : '5 mini-jeux de vitesse'}</small></span></button>
+  <button class="tool" id="tb-age">${ic('matrix')}<span>Quel est ton niveau de maturité ?<small>${lastA ? `dernier test : ${calibreDe(calSc(lastA)).t.toLowerCase()}` : '5 épreuves de réflexes, du niveau 0 au niveau 5'}</small></span></button>
   <button class="tool" id="t-brain">${ic('cards')}<span>Séries à la carte<small>choisis tes mini-jeux, historique et records</small></span></button>
  </div>`;
        })()
@@ -101,6 +101,7 @@ function home() {
        `<button class="tool" data-at="${k}">${ic(a.ic)}<span>${esc(a.n)}<small>${esc(a.s)}</small></span></button>`
    )
    .join('')}
+  <button class="tool" id="t-bul">${ic('bubbles')}<span>Bulles de mots<small>regroupe les mots qui vont ensemble · ${BUL_THEMES.length} thèmes ISO 27001</small></span></button>
   <button class="tool" id="t-sym">${ic('shield')}<span>Les 93 mesures de l'Annexe A<small>numéro ↔ titre, memory, tableau complet</small></span></button>
   <button class="tool" id="t-cwx">${ic('cw')}<span>Mots croisés<small>3 niveaux, un sujet ou tout mélangé</small></span></button>
   <button class="tool" id="t-calc">${ic('calc')}<span>Calculs à l'infini<small>niveau de risque, ALE, ROSI, RPO, disponibilité, délais…</small></span></button>
@@ -120,7 +121,7 @@ function home() {
    tab === 'prep'
      ? `<h2 class="sec">Bachotage <small>pour ancrer le cours</small></h2>
  <div class="tools">
-  <button class="tool asc-t" id="t-asc">${ic('flame')}<span>L'Ascension<small>10 000 questions, du plus simple au plus dur · record ${((S.asc || {}).best || 0).toLocaleString('fr-FR')}</small></span></button>
+  <button class="tool asc-t" id="t-asc">${ic('flame')}<span>L'Ascension<small>${ASC_TARGET} questions, du plus simple au plus dur · record ${((S.asc || {}).best || 0).toLocaleString('fr-FR')}</small></span></button>
   <button class="tool" id="t-search">${ic('search')}<span>Chercher dans le cours<small>un mot, une valeur, une règle : retrouve le passage</small></span></button>
   <button class="tool" id="t-bilan">${ic('chart')}<span>Mon bilan<small>régularité, modules à retravailler, examens blancs</small></span></button>
   <button class="tool" id="t-errs">${ic('err')}<span>Mes erreurs<small>${ALL.filter(e => S.items[e.id] && S.items[e.id].b < 2 && S.items[e.id].n > S.items[e.id].ok).length} exercices à retravailler</small></span></button>
@@ -160,25 +161,27 @@ function home() {
  `
      : ''
  }
- <h2 class="sec">Ma sauvegarde</h2>
- <div class="note"><p style="margin:0 0 10px">Ta progression est gardée dans ce navigateur seulement. Pour la mettre à l'abri ou la transférer sur un autre appareil, enregistre un fichier de sauvegarde (dans Fichiers ou iCloud) ou copie ton code.</p>
+ ${compteHome()}
+ <h2 class="sec">${compteLinked() ? 'Sauvegarde de secours' : 'Ma sauvegarde'}</h2>
+ <div class="note"><p style="margin:0 0 10px">${compteLinked() ? 'Ta progression est déjà enregistrée sur ton compte. Tu peux en plus garder un fichier ou un code, par sécurité.' : "Ta progression est gardée dans ce navigateur seulement. Pour la mettre à l'abri ou la transférer sur un autre appareil, enregistre un fichier de sauvegarde (dans Fichiers ou iCloud) ou copie ton code."}</p>
   ${(() => {
     const a = backupAge();
-    return S.xp < 100
+    return S.xp < 100 || compteLinked()
       ? ''
       : `<p class="bkage ${a == null || a > 14 ? 'late' : ''}">${a == null ? "Tu n'as encore jamais sauvegardé ta progression." : a === 0 ? "Dernière sauvegarde : aujourd'hui ✓" : `Dernière sauvegarde : il y a ${a} jour${a > 1 ? 's' : ''}${a > 14 ? ', pense à en refaire une' : ''}.`}</p>`;
   })()}
   <div style="display:flex;flex-wrap:wrap;gap:8px">${canSaveFiles() ? `<button class="btn ghost" id="bkf">${ic('file')} Enregistrer un fichier</button><button class="btn ghost" id="rsf">Ouvrir un fichier</button>` : ''}<button class="btn ghost" id="exp">${ic('save')} Copier mon code</button><button class="btn ghost" id="imp">Coller un code</button></div>
   <div id="impbox"></div>
  </div>
- <p class="foot">Contenu basé sur l'ISO/IEC 27001:2022 (et son amendement de 2024), l'ISO/IEC 27002:2022, l'ISO/IEC 27005:2022 et le guide du candidat PECB. Les titres des mesures sont reformulés : la version officielle de la norme et ton formateur font foi, comme les textes officiels (RGPD, NIS2, DORA) pour les points réglementaires. ${esc(t)} · niveau ${l}.</p>
+ <p class="foot">Contenu basé sur l'ISO/IEC 27001:2022 (et son amendement de 2024), l'ISO/IEC 27002:2022, l'ISO/IEC 27005:2022 et le guide du candidat PECB. Les titres des mesures sont reformulés : la version officielle de la norme et ton formateur font foi, comme les textes officiels (RGPD, NIS2, DORA) pour les points réglementaires. ${esc(t)} · niveau ${l}.<br>© 2026 Kévin Boucault · Tous droits réservés.</p>
  </div>`;
   $$('[data-m]').forEach(b => (b.onclick = () => go(() => modView(b.dataset.m))));
   $('#avc').onclick = () => go(() => avatarEditor(home));
+  compteBind();
   on('#tb-day', () =>
-    go(() => runSeries({ acts: dayPlan(), mode: 'day', title: 'Programme du jour' }, home))
+    go(() => runSeries({ acts: dayPlan(), mode: 'day', title: 'Audit éclair du jour' }, home))
   );
-  on('#tb-age', () => go(() => runSeries({ acts: BRAIN, mode: 'brain', title: 'Test d’âge' }, home)));
+  on('#tb-age', () => go(() => runSeries({ acts: BRAIN, mode: 'brain', title: 'Test de maturité' }, home)));
   $$('[data-htab]').forEach(
     b =>
       (b.onclick = () => {
@@ -192,8 +195,14 @@ function home() {
   $('#daily').onclick = () => go(daily);
   $('#exam').onclick = () => go(examIntro);
   $('#flash').onclick = () => go(() => flashView());
+  on('#t-wire', () => go(wireList));
+  on('#t-sim', () => go(simHome));
   on('#t-asc', () => go(ascHome));
   on('#t-cwx', () => go(cwxHome));
+  on('#t-bul', () => go(() => bulHome(home)));
+  on('#t-bul', () => go(() => bulHome(home)));
+  on('#t-diag', () => go(diagHome));
+  on('#t-norme', () => go(normeHome));
   on('#t-brain', () => go(brainHome));
   on('#t-zen', () => go(zen));
   on('#t-yt', () => go(lecteur));
@@ -203,7 +212,7 @@ function home() {
     go(() =>
       play(
         genItems(
-          MODS.flatMap(m => m.gens || []),
+          MODS.flatMap(m => allGens(m)),
           10
         ),
         { title: "Calculs à l'infini", c: '#00838f', back: home }
@@ -211,11 +220,11 @@ function home() {
     )
   );
   on('#t-errs', () => {
-    const w = ALL.filter(e => S.items[e.id] && S.items[e.id].b < 2 && S.items[e.id].n > S.items[e.id].ok);
-    if (!w.length) return toast("Aucune erreur à retravailler pour l'instant !");
-    go(() => play(shuf(w).slice(0, 12), { title: 'Mes erreurs', c: '#d32f2f', back: home }));
+    if (!workList(ALL).length) return toast("Aucune erreur à retravailler pour l'instant !");
+    playWork(ALL, { title: 'Mes erreurs', c: '#d32f2f', back: home });
   });
   on('#bkf', backupFile);
+  proDecorateHome();
   on('#rsf', restoreFile);
   on('#t-search', () => go(() => searchView(home)));
   on('#t-bilan', () => go(() => bilan(home)));
