@@ -1,11 +1,10 @@
 /**
  * Cours flottant pendant les exercices
  *
- * Le livre de la barre du haut (à la place de la calculatrice) ouvre le cours dans une fenêtre flottante.
+ * Le livre de la barre du haut ouvre le cours dans une fenêtre flottante.
  * Pendant un exercice, le bouton « Aller au cours correspondant » place le cours au début du chapitre le plus proche
  * de l'énoncé. La recherche n'utilise que l'énoncé (jamais la réponse ni l'explication) : on montre « par là », pas
- * la ligne qui donne la réponse. Toucher en dehors réduit la fenêtre en pastille ; la calculatrice reste accessible
- * depuis l'en-tête de la fenêtre.
+ * la ligne qui donne la réponse. Toucher en dehors réduit la fenêtre en pastille.
  */
 
 // Chapitre (titre « # » du cours) le plus proche de l'énoncé, sans regarder la réponse
@@ -81,7 +80,7 @@ const crsInEx = () => !!(CRS_CUR && CRS_CUR.h && CRS_CUR.h.isConnected);
   };
 }
 
-// Fenêtre flottante du cours (même forme que la calculatrice), ouverte par le livre de la barre du haut.
+// Fenêtre flottante du cours, ouverte par le livre de la barre du haut.
 // target = { m, h } pour aller à un chapitre ; sans target : module en cours, ou le dernier lu.
 function coursOpen(target) {
   let el = document.getElementById('crsw');
@@ -93,9 +92,9 @@ function coursOpen(target) {
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-label', 'Cours');
     el.innerHTML = `<button class="crs-pill" id="crspill" aria-label="Rouvrir le cours">${ic('book')}<span>Cours</span></button>
-<div class="crs-body"><div class="crs-h"><b>${ic('book')} Cours</b><span><button id="crscalc" aria-label="Calculatrice" title="Calculatrice">${ic('calc')}</button><button id="crsm" aria-label="Réduire" title="Réduire"><i class="calc-min"></i></button><button id="crsx" aria-label="Fermer" title="Fermer">${ic('x')}</button></span></div>
+<div class="crs-body"><div class="crs-h"><b>${ic('book')} Cours</b><span><button id="crsm" aria-label="Réduire" title="Réduire"><i class="calc-min"></i></button><button id="crsx" aria-label="Fermer" title="Fermer">${ic('x')}</button></span></div>
 <div class="crs-tools"><select id="crssel" aria-label="Choisir le module">${MODS.map(m => `<option value="${m.id}">${esc(m.t)}</option>`).join('')}</select>
-<button class="btn y crs-go" id="crsgo">${ic('bolt')} Aller au cours correspondant</button></div>
+<button class="btn y crs-go" id="crsgo">${ic('search')} Aller au cours correspondant</button></div>
 <div class="crs-sc" id="crssc"></div></div>`;
     document.body.append(el);
     el.crsMini = on => {
@@ -105,10 +104,6 @@ function coursOpen(target) {
     el.querySelector('#crsx').onclick = () => (el.hidden = true);
     el.querySelector('#crsm').onclick = () => el.crsMini(true);
     el.querySelector('#crspill').onclick = () => el.crsMini(false);
-    el.querySelector('#crscalc').onclick = () => {
-      el.crsMini(true);
-      calcOpen();
-    };
     el.querySelector('#crssel').onchange = e => crsShow({ m: e.target.value, h: '' });
     el.querySelector('#crsgo').onclick = () => crsInEx() && crsShow(coursNear(CRS_CUR.it));
     // pavé tactile et molette : le défilement va toujours au cours, où que soit le pointeur dans la fenêtre
@@ -145,7 +140,7 @@ function coursOpen(target) {
       'pointerdown',
       e => {
         if (el.hidden || el.classList.contains('mini') || el.contains(e.target)) return;
-        if (e.target.closest && e.target.closest('#calcb')) return;
+        if (e.target.closest && e.target.closest('#crsbtn')) return;
         el.crsMini(true);
       },
       true

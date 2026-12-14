@@ -18,7 +18,7 @@ Site : https://kboucaul.github.io/iso27001/
   **Procédures** (12 procédures et leurs inverses).
 - **Audit éclair** (mini-jeux de réflexes, niveau de maturité de 0 à 5, programme du jour), **Bulles de mots**
   (96 thèmes, 10 mondes, 400 niveaux), **mots croisés** à 3 niveaux, **121 anecdotes** sourcées,
-  lecteur YouTube avec mini-lecteur, calculatrice flottante.
+  lecteur YouTube avec mini-lecteur.
 - **Repères de la formation** : chaque module se termine par les notions de la formation Lead Implementer (approches de
   mise en œuvre, limites du périmètre, échelle de maturité à 6 niveaux, comités, cycle de vie des politiques et des
   documents, phases des incidents, parcours de certification…), rédigées pour l'application.
@@ -27,10 +27,9 @@ Site : https://kboucaul.github.io/iso27001/
 - **Format examen dans chaque module** : la série conseillée enchaîne des QCM à 3 choix (dont des « À la fois A et B »
   à options fixes, des phrases à compléter et des questions négatives), des vrai ou faux, des matrices des risques
   (menace, vulnérabilité, critères C/I/D) et 2 questions d'étude de cas. « Tout mélangé » est surtout au format examen.
-- **Le cours toujours sous la main** : le livre de la barre du haut (à la place de la calculatrice) ouvre le cours
+- **Le cours toujours sous la main** : le livre de la barre du haut ouvre le cours
   dans une fenêtre flottante, avec le choix du module. Pendant un exercice, le bouton « Aller au cours correspondant »
-  la place au début du chapitre proche de la question, sans jamais utiliser la réponse. La calculatrice s'ouvre depuis
-  l'en-tête de cette fenêtre.
+  la place au début du chapitre proche de la question, sans jamais utiliser la réponse.
 - **Cas pratiques à rédiger** : 18 exercices et devoirs autour d'une entreprise fictive, avec corrigé type et
   auto-évaluation par points clés.
 - **L'Ascension** : 500 questions choisies dans un réservoir de 10 000, du plus simple au plus dur.
@@ -54,7 +53,7 @@ src/
                          page du jour, examen blanc et études de cas, Annexe A, avatar, icônes
   40-ateliers/           registre des ateliers + un fichier par atelier (moteur, scénarios, interface)
   50-modes/              Ascension, Cerveau, détente et anecdotes, lecteur YouTube
-  60-outils/             recherche dans le cours, Mon bilan, sauvegarde, calculatrice, compte en ligne
+  60-outils/             recherche dans le cours, Mon bilan, sauvegarde, cours flottant, compte en ligne
   99-demarrage/          premier affichage, une fois tout chargé
   styles/                mise en page (papier de cahier, clair et sombre), découpée en plusieurs fichiers
 ```
