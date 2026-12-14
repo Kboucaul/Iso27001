@@ -176,16 +176,21 @@ const CALIBRES = [
     a: 1,
     min: 30,
     t: 'Niveau 1 · Initial',
-    m: 'Ça marche, mais au feeling. Un peu d’entraînement et tu passes au niveau reproductible.'
+    m: 'Ça marche, mais au feeling. Un peu d’entraînement et tu passes au niveau géré.'
   },
   {
     a: 2,
     min: 50,
-    t: 'Niveau 2 · Reproductible',
+    t: 'Niveau 2 · Géré',
     m: 'Tes réflexes reviennent à chaque fois. Vise le niveau défini !'
   },
   { a: 3, min: 65, t: 'Niveau 3 · Défini', m: 'Solide et rapide : un SMSI bien documenté et appliqué.' },
-  { a: 4, min: 78, t: 'Niveau 4 · Maîtrisé', m: 'Mesuré et piloté : des réflexes de Lead Implementer.' },
+  {
+    a: 4,
+    min: 78,
+    t: 'Niveau 4 · Géré quantitativement',
+    m: 'Mesuré et piloté : des réflexes de Lead Implementer.'
+  },
   {
     a: 5,
     min: 90,

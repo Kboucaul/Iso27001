@@ -55,7 +55,7 @@ const MOD_DOM = {
   certif: 7
 };
 function examIntro() {
-  app.innerHTML = `<div class="wrap player"><button class="back" id="bk">${ic('back')} Accueil</button><div class="card" style="--c:#1d2b4f"><div class="kind">${ic('exam')} Examen blanc</div><h2 style="font-size:36px;margin:8px 0">80 questions, 3 heures</h2><p>Comme l'examen PECB : des QCM à 3 choix répartis sur les 7 domaines (15, 12, 18, 14, 10, 6 et 5 questions), dont deux études de cas de 5 questions. Réussite à 70 %. Correction après chaque réponse, puis ton détail par domaine.</p><p style="font-weight:700">Pas le temps aujourd'hui ? Lance la version courte : 20 questions en 45 minutes, même répartition.</p>${
+  app.innerHTML = `<div class="wrap player"><button class="back" id="bk">${ic('back')} Accueil</button><div class="card" style="--c:#1d2b4f"><div class="kind">${ic('exam')} Examen blanc</div><h2 style="font-size:36px;margin:8px 0">80 questions, 3 heures</h2><p>Comme l'examen PECB, à livre ouvert (garde ta norme et tes notes sous la main) : des QCM à 3 choix répartis sur les 7 domaines (15, 12, 18, 14, 10, 6 et 5 questions), dont deux études de cas de 5 questions. Réussite à 70 %. Correction après chaque réponse, puis ton détail par domaine.</p><p style="font-weight:700">Pas le temps aujourd'hui ? Lance la version courte : 20 questions en 45 minutes, même répartition.</p>${
     S.exams.length
       ? `<p style="font-weight:800">Tes derniers examens : ${S.exams
           .slice(-5)

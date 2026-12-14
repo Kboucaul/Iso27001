@@ -169,3 +169,28 @@
 .sym.ctl {
   stroke: none;
 }
+/* cas pratiques à rédiger */
+.cpts {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+}
+.cpt {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-weight: 700;
+  padding: 10px 12px;
+  border: 2px solid var(--line2);
+  border-radius: 12px;
+  background: var(--paper2);
+}
+.cpt input {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  margin-top: 2px;
+}
+details.note summary {
+  cursor: pointer;
+}

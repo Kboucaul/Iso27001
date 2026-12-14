@@ -239,9 +239,9 @@ BUL_THEMES.push(
   BT('proj', 'Échelle de maturité', 'De 0 à 5, pour l’analyse d’écarts.', [
     'Inexistant',
     'Initial',
-    'Reproductible',
+    'Géré',
     'Défini',
-    'Maîtrisé',
+    'Géré quantitativement',
     'Optimisé'
   ]),
   BT('proj', 'Analyse du contexte', 'Outils pour déterminer les enjeux (4.1).', [

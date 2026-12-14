@@ -19,6 +19,13 @@ Site : https://kboucaul.github.io/iso27001/
 - **Audit éclair** (mini-jeux de réflexes, niveau de maturité de 0 à 5, programme du jour), **Bulles de mots**
   (96 thèmes, 10 mondes, 400 niveaux), **mots croisés** à 3 niveaux, **121 anecdotes** sourcées,
   lecteur YouTube avec mini-lecteur, calculatrice flottante.
+- **Repères de la formation** : chaque module se termine par les notions de la formation Lead Implementer (approches de
+  mise en œuvre, limites du périmètre, échelle de maturité à 6 niveaux, comités, cycle de vie des politiques et des
+  documents, phases des incidents, parcours de certification…), rédigées pour l'application.
+- **Quiz par section** : 28 séries qui suivent le découpage des quatre jours de cours (240 questions originales) et
+  8 études de cas façon examen, aussi utilisées dans l'examen blanc.
+- **Cas pratiques à rédiger** : 18 exercices et devoirs autour d'une entreprise fictive, avec corrigé type et
+  auto-évaluation par points clés.
 - **L'Ascension** : 500 questions choisies dans un réservoir de 10 000, du plus simple au plus dur.
 - **Compte en ligne** (facultatif) : photo et prénom, progression synchronisée entre appareils via Supabase
   (table `profils_iso`, voir `supabase/installation.sql`). Le même compte sert aussi au Cahier Électricien.
@@ -30,7 +37,7 @@ build.py                 assemble src/ en un seul index.html
 index.html               l'application prête à l'emploi (publiée par GitHub Pages)
 sw.js                    service worker : fonctionnement hors ligne
 manifest.webmanifest     nom, couleurs et icônes pour l'écran d'accueil
-tests/                   tests Playwright (contenu, ateliers, parcours et captures)
+tests/                   tests Playwright (contenu, ateliers, parcours, formation et captures)
 
 src/
   00-noyau/              fonctions de contenu : M(), q(), vf(), tr(), rel(), cw(), er(), ord(), tri(), num() + outils

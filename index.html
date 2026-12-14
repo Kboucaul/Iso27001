@@ -6155,6 +6155,31 @@ label,
 .sym.ctl {
   stroke: none;
 }
+/* cas pratiques à rédiger */
+.cpts {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+}
+.cpt {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-weight: 700;
+  padding: 10px 12px;
+  border: 2px solid var(--line2);
+  border-radius: 12px;
+  background: var(--paper2);
+}
+.cpt input {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  margin-top: 2px;
+}
+details.note summary {
+  cursor: pointer;
+}
 
 </style>
 </head>
@@ -8529,18 +8554,18 @@ On compare la situation actuelle aux **exigences** de l'ISO 27001 (articles 4 à
 - On note chaque exigence avec une **échelle de maturité**, par exemple :
 |Niveau|Signification|
 |0 Inexistant|rien n'est fait|
-|1 Initial|fait de façon informelle, selon les personnes|
-|2 Reproductible|fait régulièrement mais pas documenté|
-|3 Défini|documenté et appliqué|
-|4 Maîtrisé|mesuré et piloté par des indicateurs|
-|5 Optimisé|amélioré en continu|
+|1 Initial|quelques pratiques, sans procédure standard|
+|2 Géré|procédures uniformes, mais ni formation ni communication|
+|3 Défini|procédures documentées et transmises en formation|
+|4 Géré quantitativement|mesuré, surveillé, les écarts sont corrigés|
+|5 Optimisé|amélioration continue et automatisation|
 = Taux de conformité = exigences conformes / exigences évaluées × 100
 - Le résultat (le **rapport d'écarts**) sert à estimer l'effort, le budget et le planning, et à fixer les priorités.
 > L'analyse d'écarts ne remplace pas l'appréciation des risques : elle mesure un écart à un référentiel, pas un niveau de risque.
 
 # 5. Planifier
 - Découper en lots, avec des **jalons** (politique validée, DdA validée, premier audit interne, revue de direction, audit de certification).
-- Un projet typique dure de **6 à 18 mois** selon la taille, la maturité et le périmètre (aucune durée n'est imposée par la norme).
+- Un projet dure le plus souvent **6 à 12 mois** jusqu'au premier cycle d'audit (fourchette retenue par la formation PECB), davantage pour un grand périmètre ; aucune durée n'est imposée par la norme.
 - Avant l'audit de certification, il faut avoir vu **tourner** le SMSI : au moins un audit interne complet et une revue de direction.
 - Outils : diagramme de Gantt, registre des risques projet, comité mensuel.
 
@@ -8607,9 +8632,9 @@ On compare la situation actuelle aux **exigences** de l'ISO 27001 (articles 4 à
       'Elle évalue la conformité au référentiel et aide à dimensionner le projet. Les risques sont traités en 6.1.2.'
     ),
     q(
-      'Une pratique est appliquée régulièrement mais n’est pas écrite. Sur une échelle 0-5, quel niveau ?',
-      ['2 Reproductible', '3 Défini', '4 Maîtrisé'],
-      '3 = documenté ; 4 = mesuré et piloté.'
+      'Des procédures uniformes existent, mais personne n’a été formé : sur l’échelle 0-5, quel niveau ?',
+      ['2 Géré', '3 Défini', '4 Géré quantitativement'],
+      '3 = documenté et transmis en formation ; 4 = mesuré et piloté.'
     ),
     q(
       'Qui accepte formellement les risques résiduels ?',
@@ -8661,7 +8686,7 @@ On compare la situation actuelle aux **exigences** de l'ISO 27001 (articles 4 à
     vf(
       'La norme impose une durée de 12 mois pour mettre en place un SMSI.',
       false,
-      'Aucune durée n’est imposée. 6 à 18 mois est une fourchette courante selon le contexte.'
+      'Aucune durée n’est imposée. 6 à 12 mois est la fourchette habituelle retenue en formation.'
     ),
     vf(
       "L'analyse d'écarts remplace l'appréciation des risques.",
@@ -8689,9 +8714,9 @@ On compare la situation actuelle aux **exigences** de l'ISO 27001 (articles 4 à
       'Perte annuelle attendue.'
     ),
     tr(
-      'Échelle de maturité : 0 inexistant, 1 [initial], 2 reproductible, 3 [défini], 4 [maîtrisé], 5 optimisé.',
+      'Échelle de maturité : 0 inexistant, 1 [initial], 2 géré, 3 [défini], 4 géré [quantitativement], 5 optimisé.',
       ['certifié', 'audité'],
-      'Une échelle inspirée des modèles de maturité de type CMMI.'
+      'L’échelle à six niveaux présentée en formation.'
     ),
     rel(
       'Relie chaque phase à son livrable principal',
@@ -13403,6 +13428,2357 @@ M({
   ]
 });
 
+// ─── src/10-cours/28b_pecb_j1.js ───
+/**
+ * Repères de la formation PECB Lead Implementer : jour 1 (sections 1 à 6)
+ *
+ * Questions et compléments de cours rédigés pour l'application, sur les notions vues en formation.
+ * PQ(n, titre, module, items) ajoute les questions au module et à la série « Quiz par section ».
+ * PC(module, markdown) ajoute un paragraphe « Repères de la formation » au cours du module.
+ */
+
+const PECB_Q = [];
+function PQ(n, t, mod, items) {
+  const m = MODS.find(x => x.id === mod);
+  items.forEach(it => (it.src = 'pecb' + n));
+  if (m) m.ex.push(...items);
+  PECB_Q.push({ n, t, mod, items });
+}
+function PC(mod, md) {
+  const m = MODS.find(x => x.id === mod);
+  if (m) m.cours += '\n' + md.trim() + '\n';
+}
+
+// ---------- Section 1 : normes et cadres réglementaires ----------
+PC(
+  'normes',
+  `
+# Repères de la formation : la famille 27000 en un coup d'œil
+|Norme|Nature|Certifiable ?|
+|ISO/IEC 27000|vue d'ensemble et vocabulaire (téléchargeable gratuitement)|non|
+|ISO/IEC 27001|exigences du SMSI|**oui**, la seule de la liste|
+|ISO/IEC 27002|mesures de référence et recommandations de mise en œuvre|non|
+|ISO/IEC 27003|explications et recommandations sur les exigences de 27001, sans exigence nouvelle|non|
+|ISO/IEC 27004|évaluer la performance (article 9.1)|non|
+|ISO/IEC 27005|lignes directrices de gestion des risques de sécurité de l'information|non|
+|ISO/IEC 27006|exigences pour les organismes qui certifient des SMSI|accréditation des OC|
+|ISO/IEC 27007|audit de SMSI|non|
+|ISO/IEC 27701|extension vie privée de 27001 et 27002 (système de management de la vie privée)|oui, avec 27001|
+- Autres normes citées : 27011 (télécoms), 27799 (santé), 27017 et 27018 (cloud), 27031 (TIC et continuité), 27032 (cybersécurité sur Internet), 27035 (incidents), 27036 (fournisseurs), 27037 (preuves numériques), TS 27100 (cybersécurité).
+- Historique : la BS 7799 britannique (1995) a donné la 27002 ; sa partie 2 (2002) est devenue la 27001. Les deux ont été révisées en 2022.
+- **PCI DSS** : 12 exigences pour protéger les données de cartes de paiement.
+- **CSA STAR** (Security, Trust, Assurance and Risk) : programme d'assurance des fournisseurs cloud ; niveau 1 = auto-évaluation, niveau 2 = évaluation par une tierce partie.
+- **RGPD** : applicable depuis le 25 mai 2018. Il recoupe 27001 sur la confidentialité, l'intégrité, la disponibilité et l'appréciation des risques ; la collecte des données et les droits des personnes restent propres au RGPD.
+> Une norme qui ne contient que des recommandations (« il convient ») ne se certifie pas : seule une norme d'exigences (« doit ») le permet.
+`
+);
+PQ(1, 'Normes et cadres réglementaires', 'normes', [
+  q(
+    'Une PME veut un certificat officiel de son système de sécurité. Selon quelle norme peut-elle être certifiée ?',
+    ['ISO/IEC 27001', 'ISO/IEC 27002', 'ISO/IEC 27003'],
+    'Seule la 27001 contient des exigences. La 27002 détaille des mesures et la 27003 explique la 27001 : ce sont des guides.'
+  ),
+  q(
+    'Votre RSSI cherche un catalogue de mesures avec des conseils pour les appliquer. Quelle norme lui recommandez-vous ?',
+    ['ISO/IEC 27002', 'ISO/IEC 27005', 'ISO/IEC 27006'],
+    'La 27002 est le catalogue de référence des mesures avec leurs recommandations de mise en œuvre.'
+  ),
+  q(
+    'Quelle norme sert de guide pour gérer les risques de sécurité de l’information ?',
+    ['ISO/IEC 27005', 'ISO/IEC 27004', 'ISO/IEC 27701'],
+    '27005 : lignes directrices sur la gestion des risques ; 27004 : évaluation de la performance ; 27701 : vie privée.'
+  ),
+  q(
+    'Sur quels points ISO/IEC 27001 aide-t-elle le plus à respecter le RGPD ?',
+    [
+      'Confidentialité, intégrité, disponibilité des données et appréciation des risques',
+      'Recueil du consentement et droits d’accès des personnes concernées',
+      'Désignation du DPO et registre des traitements'
+    ],
+    'Le recouvrement porte sur la sécurité des données et l’approche par les risques. Le consentement, les droits des personnes et le registre relèvent du RGPD lui-même.'
+  ),
+  q(
+    'Un fournisseur cloud affiche une attestation CSA STAR de niveau 2. Qu’est-ce que cela signifie ?',
+    [
+      'Sa sécurité a été évaluée par une tierce partie indépendante',
+      'Il a rempli lui-même un questionnaire d’auto-évaluation',
+      'Il est certifié ISO/IEC 27701'
+    ],
+    'STAR (Security, Trust, Assurance and Risk) : le niveau 1 est une auto-évaluation, le niveau 2 une évaluation externe.'
+  ),
+  q(
+    'Quel organisme est concerné en premier lieu par ISO/IEC 27006 ?',
+    [
+      'Un organisme de certification qui audite des SMSI',
+      'Une entreprise qui met en place son SMSI',
+      'Un auditeur interne qui prépare son programme'
+    ],
+    '27006 fixe les exigences applicables aux organismes qui auditent et certifient des SMSI.'
+  ),
+  vf(
+    'ISO/IEC 27003 ajoute des exigences supplémentaires à celles de 27001.',
+    false,
+    'Elle explique et recommande, sans aucune exigence nouvelle ; la suivre n’est pas obligatoire.'
+  ),
+  q(
+    'Un e-commerçant stocke des numéros de cartes bancaires. Quel référentiel sectoriel le concerne directement ?',
+    ['PCI DSS', 'CSA STAR', 'ISO 27799'],
+    'PCI DSS encadre la protection des données de cartes de paiement (12 exigences).'
+  ),
+  tri(
+    'Norme certifiable ou guide ?',
+    {
+      'Certifiable (exigences)': ['ISO/IEC 27001', 'ISO 9001', 'ISO 22301'],
+      'Guide (recommandations)': ['ISO/IEC 27002', 'ISO/IEC 27004', 'ISO/IEC 27005']
+    },
+    'On ne certifie un organisme que selon une norme d’exigences.'
+  )
+]);
+
+// ---------- Section 2 : le système de management ----------
+PC(
+  'smsi',
+  `
+# Repères de la formation : système de management et SMSI
+- **Système de management** : ensemble d'éléments d'un organisme, liés entre eux, qui permettent de fixer des politiques et des objectifs et de mettre en place les processus pour les atteindre (structure, rôles, planification, opérations).
+- **Système de management intégré (SMI)** : un seul système cohérent qui réunit les composantes de l'entreprise (qualité, sécurité, environnement…). Intérêts : pratiques harmonisées, informel formalisé, moins de doublons donc moins de coûts, moins de risques, cohérence, meilleure communication.
+- **Approche processus** : identifier et gérer méthodiquement les processus et surtout leurs **interactions** ; la sortie d'un processus est souvent l'entrée du suivant.
+- Les mesures de sécurité s'intègrent aux processus métier existants (ex. RH : responsabilités définies, vérification des candidats, processus disciplinaire, retrait des accès au départ).
+- Un SMSI efficace **réduit** les risques ; il ne les supprime jamais complètement.
+- On ne peut exclure **aucune** exigence des articles 4 à 10 ; seules des mesures de l'Annexe A peuvent être exclues, avec justification.
+- L'Annexe A compte **93 mesures** en **4 thèmes** : organisationnelles (37), personnes (8), physiques (14), technologiques (34).
+`
+);
+PQ(2, 'Le système de management de la sécurité de l’information', 'smsi', [
+  vf(
+    'Un système de management regroupe des éléments liés entre eux qui servent à fixer des politiques et des objectifs, et les processus pour les atteindre.',
+    true,
+    'C’est la définition de l’ISO/IEC 27000 : structure, rôles, planification et opérations au service des objectifs.'
+  ),
+  q(
+    'Une entreprise réunit qualité, environnement et sécurité de l’information dans un même dispositif cohérent. Comment s’appelle-t-il ?',
+    [
+      'Un système de management intégré',
+      'Un programme de conformité multiple',
+      'Un plan de continuité global'
+    ],
+    'Le SMI intègre toutes les composantes de l’entreprise dans un système unique et cohérent.'
+  ),
+  q(
+    'Lequel de ces résultats peut-on raisonnablement attendre d’un SMSI efficace ?',
+    [
+      'Une diminution des risques liés à la sécurité de l’information',
+      'La disparition de tout risque de fuite',
+      'L’absence définitive d’incident'
+    ],
+    'Le risque zéro n’existe pas : le SMSI ramène les risques à un niveau acceptable.'
+  ),
+  q(
+    'Combien de mesures et de thèmes compte l’Annexe A de la version 2022 ?',
+    ['93 mesures en 4 thèmes', '114 mesures en 14 chapitres', '93 mesures en 5 thèmes'],
+    '114 mesures en 14 chapitres, c’était la version 2013. En 2022 : organisationnelles, personnes, physiques, technologiques.'
+  ),
+  q(
+    'Que désigne l’approche processus ?',
+    [
+      'L’identification et la gestion méthodique des processus et de leurs interactions',
+      'La rédaction d’une procédure pour chaque mesure de l’Annexe A',
+      'La certification de chaque processus métier séparément'
+    ],
+    'L’accent est mis sur les interactions : la sortie d’un processus alimente le suivant.'
+  ),
+  vf(
+    'Pour réduire le travail, une organisation peut exclure l’article 7.5 de son SMSI si elle le justifie.',
+    false,
+    'Aucune exigence des articles 4 à 10 ne peut être exclue. Seules les mesures de l’Annexe A peuvent l’être, avec justification dans la DdA.'
+  ),
+  q(
+    'Quelle raison NE justifie PAS de construire un système de management intégré ?',
+    [
+      'Obtenir automatiquement toutes les certifications en un seul audit',
+      'Réduire les doublons et donc les coûts',
+      'Harmoniser les pratiques entre services'
+    ],
+    'L’intégration facilite les audits combinés, mais chaque norme reste auditée sur ses propres exigences.'
+  ),
+  q(
+    'Le service RH vérifie les références des candidats et retire les accès au départ. Qu’illustre cet exemple ?',
+    [
+      'L’intégration des mesures de sécurité dans un processus métier existant',
+      'Une exclusion de l’Annexe A',
+      'Un audit de seconde partie'
+    ],
+    'Les mesures de sécurité font partie des processus métier qu’elles protègent.'
+  )
+]);
+
+// ---------- Section 3 : concepts fondamentaux ----------
+PC(
+  'fond',
+  `
+# Repères de la formation : concepts à maîtriser
+- **Actifs** : physiques (serveurs, câbles, postes) ou virtuels (image de marque en ligne, réputation, plans d'affaires, **propriété intellectuelle**).
+- **Document ou enregistrement ?** Une procédure d'audit est un document ; le rapport produit par l'audit est un enregistrement (preuve d'un résultat).
+- **Vulnérabilité intrinsèque** (liée à l'actif lui-même : un serveur sous-dimensionné) ou **extrinsèque** (liée à son environnement : un serveur en zone inondable).
+- **Menaces** (classement 27005) : délibérées (D), accidentelles (A), environnementales (E).
+- Sans menace pour l'exploiter, une vulnérabilité ne crée pas de risque : on la surveille sans forcément la traiter.
+- Une mesure peut elle-même devenir une menace si elle est mal conçue ou défaillante.
+- Exemple de piège : des **données non chiffrées** sont une vulnérabilité, pas une menace ; une **interface complexe** est une vulnérabilité, l'**erreur de saisie** qu'elle provoque est une menace.
+|Type de mesure|Idée|Exemples|
+|Administrative|liée à l'organisation et à sa structure|séparation des tâches, rotation des postes, circuit d'approbation, sélection des candidats, sensibilisation|
+|Technique|repose sur une installation ou un outil|alarme, antivirus, chiffrement, contrôle d'accès logique|
+|Managériale|appliquée par les managers|revue des droits par le responsable, supervision|
+|Légale|découle d'une obligation juridique|clause contractuelle, respect d'une loi|
+|Fonction|But|Exemples|
+|Préventive|empêcher l'incident|séparer développement, test et production, accord de confidentialité, chiffrement|
+|Détective|repérer l'incident|alarme incendie, IDS, revue des journaux, revue des droits|
+|Corrective|réparer et éviter la récidive|correctifs après une faille, restauration de sauvegarde, investigation après incident|
+> Un antivirus est à la fois préventif (il bloque), détectif (il repère) et correctif (il met en quarantaine).
+- **Cybersécurité** : protéger les actifs numériques dans le cyberespace ; c'est une **partie** de la sécurité de l'information (qui couvre aussi le papier et l'oral).
+`
+);
+PQ(3, 'Concepts et principes fondamentaux', 'fond', [
+  q(
+    'Parmi ces actifs, lequel est un actif organisationnel virtuel ?',
+    ['Un brevet et le savoir-faire qu’il protège', 'Le serveur de messagerie', 'Les câbles du réseau'],
+    'Les actifs virtuels : réputation, image en ligne, plans d’affaires, propriété intellectuelle.'
+  ),
+  q(
+    'Un dossier RH ne doit être lu que par le service RH. Quel critère de sécurité est en jeu ?',
+    ['La confidentialité', 'L’intégrité', 'La disponibilité'],
+    'Seules les personnes autorisées doivent y accéder.'
+  ),
+  q(
+    'Lequel de ces éléments est une vulnérabilité et non une menace ?',
+    [
+      'Une base de données stockée sans chiffrement',
+      'Le vol d’un ordinateur portable',
+      'Une intrusion d’un pirate'
+    ],
+    'La menace est la cause possible de l’incident ; l’absence de chiffrement est la faiblesse qu’elle exploite.'
+  ),
+  q(
+    'Le site marchand est indisponible deux heures après une panne. Quel critère est touché ?',
+    ['La disponibilité', 'La confidentialité', 'L’intégrité'],
+    'L’information n’est plus accessible quand on en a besoin.'
+  ),
+  q(
+    'La rotation des postes et le circuit d’approbation des achats sont des mesures de quel type ?',
+    ['Administratives', 'Techniques', 'Légales'],
+    'Elles tiennent à l’organisation et à sa structure, pas à un outil.'
+  ),
+  q(
+    'Quelle est la fonction de la séparation des environnements de développement, de test et de production ?',
+    ['Préventive', 'Détective', 'Corrective'],
+    'Elle empêche des modifications non autorisées ou accidentelles de la production.'
+  ),
+  q(
+    'Un détecteur de fumée est installé dans la salle serveur. Comment le classer ?',
+    [
+      'Mesure technique et détective',
+      'Mesure administrative et préventive',
+      'Mesure managériale et corrective'
+    ],
+    'Il repose sur une installation (technique) et signale un événement (détective).'
+  ),
+  q(
+    'Un serveur est installé au sous-sol d’un bâtiment situé en zone inondable. Quel type de vulnérabilité est-ce ?',
+    ['Extrinsèque', 'Intrinsèque', 'Résiduelle'],
+    'Elle vient de l’environnement de l’actif, pas de ses propres caractéristiques.'
+  ),
+  q(
+    'Restaurer les données à partir de la sauvegarde après une corruption de la base : quelle fonction ?',
+    ['Corrective', 'Préventive', 'Détective'],
+    'On répare les effets de l’incident.'
+  ),
+  tri(
+    'Préventive, détective ou corrective ?',
+    {
+      Préventive: [
+        'Accord de confidentialité',
+        'Chiffrement des disques',
+        'Procédure claire pour éviter les erreurs'
+      ],
+      Détective: ['Système de détection d’intrusion', 'Revue des journaux', 'Revue des droits d’accès'],
+      Corrective: [
+        'Correctif après une faille',
+        'Activation du PCA après un sinistre',
+        'Changement des mots de passe après une intrusion'
+      ]
+    },
+    'Empêcher, repérer, réparer.'
+  ),
+  vf(
+    'Une vulnérabilité qu’aucune menace ne peut exploiter n’impose pas de mesure, mais elle doit être surveillée.',
+    true,
+    'Sans menace, pas de risque ; mais le contexte peut changer.'
+  )
+]);
+
+// ---------- Section 4 : lancer la mise en œuvre ----------
+PC(
+  'projet',
+  `
+# Repères de la formation : choisir l'approche de mise en œuvre
+|Approche|Principe|
+|Systématique|appliquer les bonnes pratiques de gestion de projet (ISO 10006, PMBOK)|
+|Itérative|atteindre vite les exigences minimales, puis améliorer en continu|
+|Systémique|mettre en œuvre le SMSI globalement, pas processus par processus isolé|
+|Intégrée|harmoniser le SMSI avec les autres systèmes de management|
+- **Facteurs** qui orientent le choix : rapidité attendue et délais, maturité des mesures et des processus, domaine d'application, lois et réglementations, soutien de la direction. (La dépendance à la technologie n'en fait pas partie.)
+- **Six conseils** : nommer un chef de projet ; obtenir le soutien de la direction ; impliquer les parties intéressées dès le départ ; intégrer le SMSI aux processus existants ; démarrer **avec la technologie déjà en place** (les nouveaux outils viendront pendant l'amélioration continue) ; viser l'amélioration continue avec des objectifs raisonnables au départ.
+- **Projet** (ISO 9000) : processus unique, activités coordonnées et maîtrisées, avec des dates de début et de fin, sous contraintes de délais, de coûts et de ressources. Ne pas confondre la **conduite du projet** SMSI (mise en œuvre) et l'**exploitation** quotidienne du SMSI.
+- Durée habituelle retenue en formation : **6 à 12 mois** jusqu'au premier cycle d'audit.
+- **Analyse de rentabilité** (business case) : but du projet, solutions étudiées, raison du choix, coûts, responsable, effets sur le travail de chacun, critères de succès.
+- **IMS2** : la méthodologie de PECB découpe le projet en phases, étapes, activités et tâches ; on l'adapte au contexte et on peut en changer l'ordre.
+- Bonnes pratiques ≠ exigences : une bonne pratique est une recommandation que l'organisation reste libre de suivre.
+`
+);
+PQ(4, 'Lancement de la mise en œuvre du SMSI', 'projet', [
+  q(
+    'Le chef de projet s’appuie sur ISO 10006 et sur les pratiques de gestion de projet reconnues. Quelle approche suit-il ?',
+    ['L’approche systématique', 'L’approche itérative', 'L’approche intégrée'],
+    'Systématique = bonnes pratiques de gestion de projet appliquées de façon structurée.'
+  ),
+  q(
+    'Une start-up veut couvrir rapidement le minimum exigé par la norme, puis progresser cycle après cycle. Quelle approche ?',
+    ['L’approche itérative', 'L’approche systémique', 'L’approche systématique'],
+    'Itérative : exigences minimales d’abord, amélioration continue ensuite.'
+  ),
+  q(
+    'Une usine déjà certifiée ISO 9001 et ISO 14001 veut aligner son SMSI sur ces systèmes. Quelle approche ?',
+    ['L’approche intégrée', 'L’approche itérative', 'L’approche systématique'],
+    'Intégrée : harmonisation avec les autres systèmes de management en place.'
+  ),
+  q(
+    'Lequel de ces éléments n’oriente PAS le choix de l’approche de mise en œuvre ?',
+    [
+      'Le niveau de dépendance de l’entreprise à la technologie',
+      'Le soutien de la direction générale',
+      'La maturité des processus et des mesures existants'
+    ],
+    'Les facteurs retenus : délais, maturité, domaine d’application, lois applicables et soutien de la direction.'
+  ),
+  q(
+    'Le DSI propose d’acheter un SIEM et un nouvel IAM avant de démarrer le SMSI. Quel conseil donnez-vous ?',
+    [
+      'Démarrer avec les outils existants et prévoir les nouveaux pendant l’amélioration continue',
+      'Attendre la fin du déploiement des outils pour lancer le projet',
+      'Remplacer d’abord tous les outils pour partir d’une base propre'
+    ],
+    'On construit le premier système avec la technologie déjà en place.'
+  ),
+  q(
+    'À quel moment définir les rôles et responsabilités des parties intéressées dans le projet ?',
+    ['Dès le début de la mise en œuvre', 'Après l’audit de certification', 'Une fois les mesures déployées'],
+    'Les impliquer tôt garantit leur soutien et la prise en compte de leurs besoins.'
+  ),
+  q(
+    'Quelle définition correspond à un projet au sens d’ISO 9000 ?',
+    [
+      'Un processus unique d’activités coordonnées et maîtrisées, avec un début et une fin, pour atteindre un objectif sous contraintes',
+      'Une activité récurrente du SMSI menée chaque année',
+      'Le plus petit lot de travail confié à une personne'
+    ],
+    'Un projet est temporaire et vise un objectif précis avec des contraintes de délais, de coûts et de ressources.'
+  ),
+  vf(
+    'La conduite du projet SMSI et l’exploitation quotidienne du SMSI désignent la même chose.',
+    false,
+    'Le projet met le SMSI en place ; l’exploitation le fait vivre au quotidien ensuite.'
+  ),
+  q(
+    'Quel document aide la direction à décider d’investir en comparant les conséquences financières de plusieurs options ?',
+    [
+      'L’analyse de rentabilité (business case)',
+      'La déclaration d’applicabilité',
+      'Le rapport d’audit interne'
+    ],
+    'Il répond à la question : que se passe-t-il financièrement si l’on choisit X plutôt que Y ?'
+  )
+]);
+
+// ---------- Section 5 : l'organisation et son contexte ----------
+PC(
+  'contexte',
+  `
+# Repères de la formation : contexte et parties intéressées
+- On part de la **mission**, des **valeurs**, des **objectifs** et des **stratégies** pour aligner les objectifs de sécurité sur ceux de l'organisation.
+- Objectifs de sécurité : validés au plus haut niveau, **mesurables si possible**, documentés ; ils peuvent évoluer après l'analyse des risques.
+- **Contexte interne** : gouvernance, structure, flux d'information, prise de décision, culture, ressources. Les **concurrents** relèvent de l'analyse des parties intéressées et du contexte externe.
+- Outils : **SWOT** (forces et faiblesses = interne, opportunités et menaces = externe), **PEST** (politique, économique, social, technologique, parfois environnemental et légal), **cinq forces de Porter** (rivalité, clients, fournisseurs, nouveaux entrants, substituts). Pour l'interne : grille des capacités, 7S de McKinsey, enquête appréciative, compétences clés, analyse de portefeuille.
+- **Structures** : divisionnaire, fonctionnelle ou matricielle ; trois niveaux : stratégique, pilotage, opérationnel.
+- **Changement climatique** (amendement de 2024) : déterminer s'il est pertinent (4.1) ; les parties intéressées peuvent avoir des exigences climatiques (4.2). S'il n'est pas pertinent, documenter cette décision. Distinguer risques **physiques** (événements météo) et **de transition** (lois, marché, réputation).
+- **Partie intéressée** : personne ou organisme qui peut influer sur une décision, ou être (ou se sentir) affecté par elle. Externes : régulateurs, actionnaires, fournisseurs, associations, concurrents, clients, militants. Internes : direction, propriétaires, fonctions support, salariés, professionnels de la sécurité.
+- Analyse en six étapes : relations, coalitions, intérêt, pouvoir, **matrice des priorités (pouvoir / intérêt)**, suivi des coalitions.
+- **Quatre sources d'exigences** : lois et règlements, normes, marché (contrats et règles implicites), politiques internes. Pour les exigences légales, on s'appuie sur des **juristes**.
+`
+);
+PQ(5, 'Comprendre l’organisation et son contexte', 'contexte', [
+  q(
+    'Pourquoi étudier la mission, les valeurs et la stratégie de l’entreprise au début du projet ?',
+    [
+      'Pour aligner les objectifs de sécurité sur ceux de l’organisation',
+      'Pour préparer la liste des questions de l’audit interne',
+      'Pour dessiner la cartographie complète des processus'
+    ],
+    'Le SMSI sert la mission de l’organisation : ses objectifs doivent en découler.'
+  ),
+  q(
+    'Que demande la norme pour les objectifs de sécurité de l’information ?',
+    [
+      'Qu’ils soient mesurables si possible et disponibles sous forme documentée',
+      'Qu’ils soient évalués chaque trimestre par un auditeur externe',
+      'Qu’ils soient approuvés par chaque partie intéressée'
+    ],
+    'Article 6.2 : objectifs mesurables si possible, suivis, communiqués, mis à jour et documentés.'
+  ),
+  q(
+    'Qui répond à la définition d’une partie intéressée ?',
+    [
+      'Toute personne ou organisme qui peut influer sur une décision ou être affecté par elle',
+      'Uniquement les clients qui ont signé un contrat',
+      'Uniquement les autorités de contrôle'
+    ],
+    'La notion est large : il suffit même de se sentir affecté.'
+  ),
+  q(
+    'Quel élément ne fait PAS partie de l’analyse du contexte interne ?',
+    [
+      'Les concurrents du marché',
+      'La gouvernance et la structure',
+      'Les flux d’information et la prise de décision'
+    ],
+    'Les concurrents sont étudiés avec les parties intéressées et le contexte externe.'
+  ),
+  q(
+    'Une entreprise de logistique se demande si les épisodes de canicule concernent son SMSI. Que prévoit la norme depuis 2024 ?',
+    [
+      'Déterminer si le changement climatique est un enjeu pertinent, et documenter la décision',
+      'Rien : le climat relève uniquement d’ISO 14001',
+      'Obtenir une certification climat avant l’audit ISO 27001'
+    ],
+    'L’amendement de 2024 ajoute cette question au 4.1 et une note au 4.2.'
+  ),
+  q(
+    'L’équipe projet classe forces et faiblesses internes, opportunités et menaces externes. Quel outil utilise-t-elle ?',
+    ['L’analyse SWOT', 'L’analyse PEST', 'Les cinq forces de Porter'],
+    'SWOT : interne (forces, faiblesses) et externe (opportunités, menaces).'
+  ),
+  q(
+    'Quel outil étudie les facteurs politiques, économiques, sociaux et technologiques de l’environnement ?',
+    ['L’analyse PEST', 'L’analyse SWOT', 'Le modèle 7S de McKinsey'],
+    'PEST, parfois étendu en PESTEL avec l’environnement et le légal.'
+  ),
+  q(
+    'Pour repérer les exigences légales applicables à une filiale à l’étranger, qui faut-il associer ?',
+    ['Un juriste ou un avocat compétent', 'Uniquement le RSSI', 'L’auditeur de certification'],
+    'Un expert sécurité n’est généralement pas qualifié pour analyser des implications juridiques.'
+  ),
+  tri(
+    'Classe chaque exigence selon sa source',
+    {
+      'Lois et règlements': ['RGPD', 'Directive NIS 2'],
+      Marché: ['Clause de sécurité d’un contrat client', 'Délais de livraison attendus par les clients'],
+      'Politiques internes': ['Code d’éthique', 'Charte informatique']
+    },
+    'Quatre sources : lois, normes, marché, politiques internes.'
+  ),
+  q(
+    'Dans une matrice pouvoir / intérêt, quelles parties intéressées faut-il gérer de près ?',
+    [
+      'Celles qui ont à la fois beaucoup de pouvoir et beaucoup d’intérêt',
+      'Celles qui ont peu de pouvoir et peu d’intérêt',
+      'Uniquement les parties internes'
+    ],
+    'La matrice sert à prioriser les efforts vers les acteurs les plus influents et les plus concernés.'
+  )
+]);
+
+// ---------- Section 6 : domaine d'application ----------
+PC(
+  'contexte',
+  `
+# Repères de la formation : délimiter le domaine d'application
+- Au minimum : **documenter** le domaine d'application, **définir les limites**, **justifier** les exclusions.
+- Exclure ce qui n'apporte rien aux parties intéressées. Contre-exemple : une banque qui ne certifie que son centre de formation n'apporte rien à ses clients et risque de les tromper.
+- L'étendue du domaine est le **premier facteur** de l'effort à fournir ; certifier une division clé coûte moins que tout le groupe.
+- Tenir compte des **fonctions externalisées** et des **interfaces et dépendances** avec d'autres organismes (8.1, 4.3 c).
+- **Trois limites** : organisationnelles, du système d'information, physiques.
+|Limite|On la définit avec…|
+|Organisationnelle|unités (services, filiales), structures et responsabilités des dirigeants, processus métier ; méthode efficace : les **responsabilités des décideurs et leurs domaines d'influence**|
+|Système d'information|réseaux, systèmes d'exploitation, applications, bases de données, processus qui transportent l'information, équipements télécoms|
+|Physique|bâtiments, salles, et parfois aussi simple qu'une prise murale, un port de commutateur ou un pare-feu|
+- Deux façons de tracer une limite : l'**approche réaliste** reprend la limite que les **utilisateurs** emploient eux-mêmes ; l'**approche commune** laisse le responsable du programme choisir celle qui sert ses objectifs d'analyse.
+- Méthodes pratiques pour les limites organisationnelles : **géographiques** (le site) et **temporelles** (gestion du temps et applications de bureau).
+- Organisation décentralisée : parfois un SMSI par division ; centralisée : un SMSI piloté depuis le siège.
+- Modifier le domaine : demande justifiée, approuvée en **revue de direction**, et validée par l'organisme de certification si l'entreprise est certifiée.
+`
+);
+PQ(6, 'Domaine d’application du SMSI', 'contexte', [
+  q(
+    'Lors de la définition du domaine d’application, que faut-il faire des activités confiées à un prestataire ?',
+    [
+      'Les prendre en compte, avec leurs interfaces et dépendances',
+      'Les ignorer puisqu’elles sont sous la responsabilité du prestataire',
+      'Les intégrer automatiquement au certificat du prestataire'
+    ],
+    'Les fonctions externalisées et les interfaces avec d’autres organismes font partie de la réflexion (4.3).'
+  ),
+  q(
+    'Quelles sont les trois limites du domaine d’application présentées en formation ?',
+    [
+      'Organisationnelles, du système d’information et physiques',
+      'Juridiques, financières et techniques',
+      'Stratégiques, tactiques et opérationnelles'
+    ],
+    'On délimite l’organisation, le SI et les lieux.'
+  ),
+  q(
+    'Le chef de projet analyse ce qui relève du directeur financier pour tracer le périmètre du service financier. Quelles limites définit-il ?',
+    ['Les limites organisationnelles', 'Les limites physiques', 'Les limites du système d’information'],
+    'Les responsabilités des décideurs et leurs domaines d’influence servent à fixer les limites organisationnelles.'
+  ),
+  q(
+    'L’équipe reprend les frontières que les utilisateurs utilisent eux-mêmes au quotidien. Quelle approche suit-elle ?',
+    ['L’approche réaliste', 'L’approche commune', 'L’approche systémique'],
+    'Dans l’approche commune, c’est le responsable du programme qui choisit la limite selon ses objectifs.'
+  ),
+  q(
+    'Qu’entend-on par limites temporelles ?',
+    [
+      'La gestion du temps et les applications de bureau',
+      'Les horaires d’ouverture des locaux',
+      'La durée de validité du certificat'
+    ],
+    'Avec les limites géographiques (le site), c’est une méthode pratique pour les limites organisationnelles.'
+  ),
+  q(
+    'Sous quelle forme le domaine d’application doit-il exister ?',
+    [
+      'Sous forme d’information documentée',
+      'Sous forme d’information confidentielle réservée à la direction',
+      'Uniquement à l’oral, lors du lancement'
+    ],
+    'Article 4.3 : le domaine d’application est disponible sous forme documentée.'
+  ),
+  q(
+    'L’entreprise certifiée veut ajouter un nouveau site à son périmètre. Quelle démarche est recommandée ?',
+    [
+      'Justifier la demande, la faire approuver en revue de direction et en informer l’organisme de certification',
+      'Ajouter le site immédiatement, la certification suit automatiquement',
+      'Laisser le chef de projet décider seul et documenter après coup'
+    ],
+    'Une demande de changement justifiée, approuvée en revue de direction, éventuellement validée par l’OC.'
+  ),
+  q(
+    'Une banque ne veut certifier que son centre de formation interne. Quel est le problème ?',
+    [
+      'Ce périmètre n’apporte aucune valeur aux clients et peut les induire en erreur',
+      'Un centre de formation ne peut pas avoir de SMSI',
+      'La norme impose de certifier toute l’organisation'
+    ],
+    'On ne doit pas exclure ce qui compte pour les parties intéressées.'
+  ),
+  tri(
+    'À quelle limite rattacher chaque élément ?',
+    {
+      Organisationnelle: ['Le service comptable', 'Le processus des ventes'],
+      'Système d’information': ['L’ERP et sa base de données', 'Le réseau Wi-Fi interne'],
+      Physique: ['Le bâtiment B du siège', 'La salle serveur du 2e étage']
+    },
+    'Qui, quels systèmes, quels lieux.'
+  ),
+  vf(
+    'Une application de gestion des comptes clients peut être exclue du périmètre alors que le service client, qui l’utilise, est inclus.',
+    false,
+    'Les systèmes qui supportent un processus inclus doivent être inclus aussi, avec leurs entrées et sorties.'
+  )
+]);
+
+// ─── src/10-cours/28c_pecb_j2.js ───
+/**
+ * Repères de la formation PECB Lead Implementer : jour 2 (sections 7 à 13)
+ */
+
+// ---------- Section 7 : leadership et approbation du projet ----------
+PC(
+  'leader',
+  `
+# Repères de la formation : engagement de la direction et équipe projet
+- La direction : fixe politique et objectifs, les fait connaître, tient compte des parties intéressées, **fournit les ressources**, veille aux audits internes, tient au moins une **revue de direction par an**, décide des améliorations. C'est elle qui **approuve** la mise en œuvre du SMSI.
+- **RSSI** et **DSI** ne sont pas interchangeables : le RSSI surveille et analyse les risques et rend souvent compte au PDG ; le DSI répond aux besoins opérationnels en informatique.
+- Ressources d'un SMSI : personnes, partenaires et **fournisseurs**, transports, finances, information, installations, systèmes TIC.
+- Ce qui influence la planification : l'approche de développement, les impacts sociaux et environnementaux, la nature des livrables, les exigences internes, le marché (un marché très concurrentiel pousse à planifier peu pour limiter le **coût du retard**), les obligations légales.
+- Une estimation se juge sur sa **plage**, sa **précision**, son **exactitude** et la **confiance** de l'équipe.
+- Plan de projet SMSI : charte du projet, méthode de gestion, personnel clé, principaux risques, **problèmes en cours et décisions en attente**.
+|Rôle|Mission|
+|Promoteur (sponsor)|proche des décideurs, obtient les ressources, permet d'aboutir|
+|Chef de projet|central : planifie, motive, clarifie les objectifs, **détermine les ressources nécessaires**, implique les utilisateurs|
+|Équipe de gestion de projet|sous-ensemble de l'équipe projet, participe aux décisions stratégiques|
+|Équipe de projet|exécute les tâches ; **pluridisciplinaire**, pas seulement des experts sécurité|
+|Parties intéressées|affectées par le projet ou intéressées par son résultat|
+`
+);
+PQ(7, 'Leadership et approbation du projet', 'leader', [
+  q(
+    'Quelles ressources faut-il typiquement prévoir pour un SMSI ?',
+    [
+      'Personnes, fournisseurs, finances, information, installations et systèmes TIC',
+      'Budget publicitaire et équipe commerciale',
+      'Outils de production et stocks de l’entrepôt'
+    ],
+    'Le chef de projet s’assure que toutes ces ressources sont déterminées et allouées, partenaires et fournisseurs compris.'
+  ),
+  q(
+    'Pourquoi un projet mené sur un marché très concurrentiel se contente-t-il parfois d’une planification minimale au départ ?',
+    [
+      'Pour limiter le coût du retard et arriver vite sur le marché',
+      'Parce que la norme interdit de planifier en détail',
+      'Pour mieux mesurer l’impact environnemental'
+    ],
+    'La rapidité de mise sur le marché passe avant une planification détaillée, au prix d’un risque de reprise.'
+  ),
+  q(
+    'Qu’est-il utile de faire figurer dans un plan de projet SMSI ?',
+    [
+      'Les problèmes en cours et les décisions en attente',
+      'Le détail des salaires de chaque membre de l’équipe',
+      'La liste des non-conformités du futur audit'
+    ],
+    'Avec la charte, la méthode de gestion, le personnel clé et les principaux risques.'
+  ),
+  q(
+    'Qui approuve la mise en œuvre du SMSI ?',
+    ['La direction générale', 'Toutes les parties intéressées', 'Le responsable informatique'],
+    'C’est une décision stratégique qui engage les ressources de l’organisation.'
+  ),
+  q(
+    'La directrice générale confie l’équipe projet SMSI à des experts sécurité uniquement. Qu’en pensez-vous ?',
+    [
+      'C’est utile mais insuffisant : l’équipe doit être pluridisciplinaire',
+      'C’est la meilleure pratique, les non-experts ralentissent le projet',
+      'C’est obligatoire selon ISO/IEC 27001'
+    ],
+    'Les métiers, les RH, le juridique… apportent une vision indispensable. Tous les membres n’ont pas à être experts.'
+  ),
+  q(
+    'Le chef de projet identifie lui-même les ressources nécessaires au SMSI. Est-ce correct ?',
+    [
+      'Oui, c’est l’une de ses responsabilités',
+      'Non, seules toutes les personnes concernées réunies peuvent le faire',
+      'Non, c’est le rôle de l’auditeur interne'
+    ],
+    'Le chef de projet s’assure que les ressources sont identifiées, puis la direction les alloue.'
+  ),
+  vf(
+    'Le poste de RSSI et celui de DSI peuvent être considérés comme équivalents.',
+    false,
+    'Le RSSI porte les risques de sécurité ; le DSI les besoins opérationnels informatiques.'
+  ),
+  rel(
+    'Relie chaque rôle du projet à sa mission',
+    [
+      ['Promoteur', 'Obtient les moyens et soutient le projet'],
+      ['Chef de projet', 'Planifie, coordonne et motive l’équipe'],
+      ['Équipe de projet', 'Réalise les tâches du projet'],
+      ['Équipe de gestion de projet', 'Participe aux décisions stratégiques du projet']
+    ],
+    'Composition classique d’une équipe projet SMSI.'
+  )
+]);
+
+// ---------- Section 8 : structure organisationnelle ----------
+PC(
+  'leader',
+  `
+# Repères de la formation : gouvernance et comités
+- Avant de bâtir la gouvernance, on tient compte de la mission, du domaine, des besoins, de la structure, des clients, du degré de centralisation et de la culture.
+- Une bonne structure : peu de **conflits d'intérêts**, une autorité de décision claire, le soutien de la direction, une forte capacité d'influence, toutes les préoccupations de sécurité couvertes, l'information protégée **quel que soit son support**.
+- **Modèle traditionnel** : la sécurité rattachée au service informatique. Avantage : expertise techno et sécurité réunies. Inconvénients : pas d'indépendance, conflits d'intérêts, sécurité vue surtout sous l'angle technique et opérationnel.
+- La **direction** veille à ce que les responsabilités et autorités des rôles de sécurité soient attribuées et communiquées (5.3).
+|Comité|Rôle|
+|Comité exécutif|orientation, contrôle, validation, décision et **arbitrage** ; représentants du conseil d'administration ; au moins une réunion par an|
+|Comité de sécurité de l'information|bon fonctionnement du SMSI et des mesures ; présidé en général par le **RSSI** ; peut servir de comité d'urgence|
+|Comité de pilotage du projet|promoteur et chef de projet au minimum ; niveau stratégique et tactique|
+|Comités opérationnels|risques, conformité et audit, continuité, protection des données ; intégrés aux comités existants|
+- Créer ces comités n'est pas obligatoire : on élargit volontiers ceux qui existent. Il faut aussi des contacts avec des experts et autorités extérieurs.
+- Les responsabilités de sécurité s'ajoutent à d'autres rôles : propriétaires d'informations, de processus, d'actifs et de risques, chefs de projet, managers, utilisateurs.
+`
+);
+PQ(8, 'Structure organisationnelle', 'leader', [
+  q(
+    'Selon la norme, qui doit s’assurer que les responsabilités et autorités des rôles de sécurité sont attribuées et communiquées ?',
+    ['La direction générale', 'Le service des ressources humaines', 'Chaque chef de service'],
+    'Article 5.3 : c’est une responsabilité de la direction.'
+  ),
+  q(
+    'Quel est l’avantage principal du modèle où l’équipe sécurité dépend du service informatique ?',
+    [
+      'L’expertise technologique et l’expertise sécurité sont dans le même service',
+      'La sécurité est totalement indépendante de l’informatique',
+      'Les enjeux non techniques sont mieux pris en compte'
+    ],
+    'En contrepartie : manque d’indépendance, conflits d’intérêts, vision trop technique.'
+  ),
+  q(
+    'Quel comité oriente, contrôle, valide, décide et arbitre pour le SMSI ?',
+    ['Le comité exécutif', 'Le comité opérationnel', 'Le comité de pilotage du projet'],
+    'Il réunit des représentants du conseil d’administration.'
+  ),
+  q(
+    'Lequel de ces comités ne fait PAS partie des comités clés d’un SMSI présentés en formation ?',
+    [
+      'Le comité des actionnaires minoritaires',
+      'Le comité de sécurité de l’information',
+      'Le comité de pilotage'
+    ],
+    'Comités clés : exécutif, sécurité de l’information, pilotage et opérationnels.'
+  ),
+  q(
+    'Qui veille au bon fonctionnement du SMSI et des mesures de sécurité au quotidien ?',
+    ['Le comité de sécurité de l’information', 'L’auditeur interne', 'Le comité exécutif'],
+    'Généralement présidé par le RSSI ; il peut aussi jouer le rôle de comité d’urgence en cas d’incident majeur.'
+  ),
+  q(
+    'Qui doit au minimum faire partie du comité de pilotage du projet SMSI ?',
+    ['Le promoteur et le chef de projet', 'Tous les salariés du périmètre', 'L’organisme de certification'],
+    'Le comité de pilotage intervient aux niveaux stratégique et tactique du projet.'
+  ),
+  vf(
+    'Pour être conforme, une organisation doit créer quatre comités spécifiques au SMSI.',
+    false,
+    'Ce n’est pas obligatoire : on peut élargir le rôle des comités existants et éviter les doublons.'
+  ),
+  q(
+    'Quel inconvénient le rattachement de la sécurité à la DSI entraîne-t-il souvent ?',
+    [
+      'Un risque de conflit d’intérêts entre ceux qui exploitent et ceux qui contrôlent',
+      'Une trop grande indépendance vis-à-vis des systèmes',
+      'Une absence totale de compétences techniques'
+    ],
+    'Celui qui doit livrer vite peut être tenté de minimiser la sécurité qu’il contrôle lui-même.'
+  )
+]);
+
+// ---------- Section 9 : analyse de l'existant ----------
+PC(
+  'projet',
+  `
+# Repères de la formation : analyse des écarts et maturité
+- Trois temps : **état actuel** (processus et mesures en place), **état souhaité** (cibles fixées, par exemple en comparant à d'autres organismes ou services), **écarts** par rapport aux exigences de 27001.
+- L'analyse des écarts aide aussi à chiffrer le temps, l'argent et les personnes nécessaires.
+- Collecte : observation sur place, entretiens, revue documentaire, rapports d'audit interne, questionnaires, outils de scan des vulnérabilités et inventaire réseau, revue de code. (Les états financiers et déclarations fiscales ne servent pas à cela.)
+- **Entretiens individuels** : plus détaillés, on lit le langage corporel, mais plus longs. **Entretiens de groupe** : plus rapides, on observe les interactions, mais un membre dominant peut entraîner les autres.
+- Notes d'entretien : la **fonction** de la personne et la date (pas son nom, sauf pour la direction), l'objectif, un résumé **factuel** avec la référence de l'article. On prend des notes plutôt que d'enregistrer, ce qui peut intimider.
+- Questionnaires **ouverts** (riches mais durs à analyser) ou **fermés** (rapides mais sans le raisonnement).
+- Des consultants externes produisent des constats plus neutres que l'équipe interne.
+|Niveau de maturité|Ce qu'on observe|
+|0 Inexistant|aucun processus identifiable, et l'organisation ne s'en rend pas compte|
+|1 Initial|quelques pratiques, mais aucune procédure standard|
+|2 Géré|procédures uniformes, sans formation ni communication : chacun compte sur ses connaissances|
+|3 Défini|procédures standardisées, documentées et transmises en formation ; leur application reste individuelle|
+|4 Géré quantitativement|on surveille, on mesure et on corrige les écarts ; outils et automatisation encore partiels|
+|5 Optimisé|qualité élevée grâce à l'amélioration continue et aux bonnes pratiques, flux automatisés|
+- On présente les résultats avec un **graphique radar** (toile d'araignée) de 0 à 5, qui superpose l'existant et la cible.
+`
+);
+PQ(9, 'Analyse du système existant', 'projet', [
+  q(
+    'Qu’est-ce qu’une analyse des écarts ?',
+    [
+      'Une technique pour déterminer les étapes qui mènent de l’état actuel à l’état souhaité',
+      'Une méthode pour prévoir comment un processus peut échouer',
+      'Une comparaison avec les concurrents pour bâtir la stratégie'
+    ],
+    'On mesure l’écart entre l’existant et les exigences, puis on planifie les actions.'
+  ),
+  q(
+    'Les procédures sont uniformes, mais personne n’a été formé ni informé : chacun s’appuie sur ses connaissances. Quel niveau de maturité ?',
+    ['Géré (2)', 'Défini (3)', 'Initial (1)'],
+    'Défini suppose des procédures documentées et transmises en formation.'
+  ),
+  q(
+    'Les processus sont mesurés et corrigés quand ils dérivent, mais l’automatisation reste partielle. Quel niveau ?',
+    ['Géré quantitativement (4)', 'Optimisé (5)', 'Défini (3)'],
+    'Optimisé ajoute l’amélioration continue aboutie et l’automatisation des flux.'
+  ),
+  q(
+    'Lequel n’est PAS un niveau de l’échelle de maturité vue en formation ?',
+    ['Non maîtrisé', 'Géré quantitativement', 'Inexistant'],
+    'Six niveaux : inexistant, initial, géré, défini, géré quantitativement, optimisé.'
+  ),
+  q(
+    'Quelle source n’est pas utilisée pour décrire le système de management existant ?',
+    [
+      'Les déclarations fiscales de l’entreprise',
+      'Un questionnaire envoyé à un échantillon de parties intéressées',
+      'Un outil de scan des vulnérabilités'
+    ],
+    'Observation, entretiens, revue documentaire, questionnaires, outils techniques, revue de code.'
+  ),
+  q(
+    'Quel graphique présente le mieux les résultats d’une analyse des écarts par chapitre de la norme ?',
+    ['Un graphique radar', 'Un diagramme d’Ishikawa', 'Un diagramme de Gantt'],
+    'Il superpose l’existant et la cible sur une échelle de 0 à 5.'
+  ),
+  q(
+    'Que doit contenir une note d’entretien ?',
+    [
+      'La fonction de la personne, la date, l’objectif et un résumé factuel avec la référence de l’article',
+      'Le nom complet de chaque salarié interrogé et ses opinions personnelles',
+      'L’enregistrement audio intégral de l’échange'
+    ],
+    'Seuls les faits, pas les jugements ; le nom n’apparaît que pour la direction.'
+  ),
+  q(
+    'Quel est le principal risque d’un entretien de groupe ?',
+    [
+      'Une personne dominante influence les réponses des autres',
+      'Il prend plus de temps qu’une série d’entretiens individuels',
+      'Il est interdit par ISO/IEC 27001'
+    ],
+    'L’effet d’entraînement peut fausser les réponses.'
+  ),
+  ord(
+    'Remets les niveaux de maturité dans l’ordre croissant',
+    ['Inexistant', 'Initial', 'Géré', 'Défini', 'Géré quantitativement', 'Optimisé'],
+    'Échelle de 0 à 5 utilisée pour l’analyse des écarts.'
+  )
+]);
+
+// ---------- Section 10 : politique de sécurité de l'information ----------
+PC(
+  'leader',
+  `
+# Repères de la formation : les politiques
+- **Politique** : intentions et orientations de l'organisme, formalisées par sa direction. **Ligne directrice** : information facultative qui indique comment mener une activité.
+|Niveau|Exemple|
+|Politique générale de haut niveau|politique de l'entreprise qui donne le cap|
+|Politique spécifique de haut niveau|la **politique de sécurité de l'information**|
+|Politique spécifique à une thématique|contrôle d'accès, usage d'Internet, sauvegarde, cryptographie, gestion des incidents…|
+- **Cycle de vie** (itératif) : 1. appréciation des risques ; 2. élaboration ; 3. mise en œuvre ; 4. surveillance et maintenance.
+- **Rédaction** : 1. définir les composantes (au moins ce qu'exige 5.2) ; 2. rédiger simplement, sans références de produits, en disant **pourquoi** et **quoi** (le **comment** va dans les procédures) ; 3. valider le contenu et le format ; 4. **valider auprès des parties intéressées**.
+- Plan type : partie administrative, résumé, introduction, domaine d'application, objectifs, principes, responsabilités, principaux résultats, politiques connexes, exigences ; on peut ajouter définitions et **sanctions**.
+- La **direction** établit et approuve la politique ; le **RSSI** la gère au quotidien. Elle est documentée, communiquée, comprise et acceptée par ses destinataires.
+- Diffusée à l'extérieur (clients, fournisseurs, régulateurs), elle ne contient pas d'information confidentielle.
+- On la revoit à intervalles réguliers et après un changement important ; un processus disciplinaire formel sanctionne les manquements (mesure 6.4).
+`
+);
+PQ(10, 'Politique de sécurité de l’information', 'leader', [
+  q(
+    'Selon ISO/IEC 27001, qui établit la politique de sécurité de l’information ?',
+    ['La direction générale', 'Le chef de projet SMSI', 'L’auditeur interne'],
+    'Article 5.2 : la direction établit une politique adaptée à l’organisation, avec un engagement d’amélioration continue.'
+  ),
+  q(
+    'Qu’est-ce qui distingue une politique d’une ligne directrice ?',
+    [
+      'La politique exprime les intentions de la direction ; la ligne directrice explique comment faire, sans obligation',
+      'La politique décrit chaque étape technique ; la ligne directrice fixe le cap',
+      'Ce sont deux noms du même document'
+    ],
+    'La ligne directrice est une information facultative qui conduit vers une solution conforme.'
+  ),
+  q(
+    'La politique de contrôle d’accès appartient à quel niveau ?',
+    [
+      'Politique spécifique à une thématique',
+      'Politique générale de haut niveau',
+      'Politique spécifique de haut niveau'
+    ],
+    'Elle précise la politique de sécurité pour un domaine et un public donnés.'
+  ),
+  q(
+    'Dans la hiérarchie vue en formation, la politique de sécurité de l’information est…',
+    [
+      'une politique spécifique de haut niveau',
+      'une politique spécifique à une thématique',
+      'une procédure opérationnelle'
+    ],
+    'Elle traite de règles générales mais pour un domaine précis : la sécurité de l’information.'
+  ),
+  q(
+    'Par quelle phase commence le cycle de vie d’une politique de sécurité ?',
+    ['L’appréciation des risques', 'La rédaction', 'La surveillance et la maintenance'],
+    'On identifie d’abord ce qu’il faut protéger, contre quelles menaces et vulnérabilités.'
+  ),
+  q(
+    'La responsable a défini les composantes, rédigé et validé le format de la politique. Quelle étape manque ?',
+    [
+      'La validation auprès des parties intéressées',
+      'L’ajout des références des produits de sécurité utilisés',
+      'La certification de la politique par l’organisme de certification'
+    ],
+    'Les retours des parties intéressées garantissent compréhension et adhésion.'
+  ),
+  er(
+    'Une bonne politique précise {comment configurer chaque pare-feu|pourquoi et quoi protéger} ; les détails techniques vont dans les procédures.',
+    'La politique dit pourquoi et quoi ; le comment relève des procédures.'
+  ),
+  vf(
+    'Une politique de sécurité publiée sur le site web pour les clients doit rester exempte d’informations confidentielles.',
+    true,
+    'La direction choisit à qui la communiquer ; une version externe ne divulgue rien de sensible.'
+  ),
+  ord(
+    'Remets dans l’ordre le cycle de vie d’une politique',
+    [
+      'Appréciation des risques',
+      'Élaboration de la politique',
+      'Mise en œuvre de la politique',
+      'Surveillance et maintenance'
+    ],
+    'Cycle itératif, avec approbation de la direction tout au long.'
+  )
+]);
+
+// ---------- Section 11 : gestion des risques (1) ----------
+PC(
+  'risques',
+  `
+# Repères de la formation : appréciation des risques
+- **Risque** : effet de l'incertitude sur les objectifs. 27001 s'appuie sur ISO 31000 comme cadre général ; **27005** donne les lignes directrices propres à la sécurité de l'information.
+- 6.1.2 : a) critères (acceptation et réalisation) ; b) résultats **cohérents, valides et comparables** ; c) identifier (perte de confidentialité, d'intégrité, de disponibilité) et nommer les **propriétaires** ; d) analyser (conséquences, vraisemblance réaliste, niveau) ; e) évaluer (comparer aux critères, prioriser).
+- Toute méthode convient, même maison, si elle produit des résultats comparables et reproductibles. Critères de choix : documentation, formation, support, compétences disponibles, **compatibilité avec 27001**, vocabulaire, simplicité, coût, comparaisons possibles.
+- **Approche par événements** : scénarios stratégiques, centrés sur les **biens essentiels / valeurs métier** (informations et processus qui ont de la valeur). **Approche par les biens** : biens supports, menaces et vulnérabilités, plus détaillée.
+- Repérer les vulnérabilités : scan automatisé (attention aux **faux positifs**), essais et évaluation de sécurité, tests d'intrusion, **revue de code** (la plus minutieuse et la plus coûteuse).
+- **Identification** = rechercher, reconnaître et décrire ; **analyse** = comprendre la nature et déterminer le niveau ; **évaluation** = comparer aux critères.
+- Analyse **qualitative** (élevé, moyen, faible), **quantitative** (valeurs chiffrées) ou **semi-quantitative** (échelles qualitatives notées). En qualitatif, on explique chaque terme et chaque note pour éviter les écarts entre experts et rendre le résultat reproductible.
+- Trois sources d'incertitude : personnelle, méthodologique, systémique. Pour fiabiliser la vraisemblance : travail en équipe, sources externes, échelles adaptées, catégories sans ambiguïté (« une fois par an » plutôt que « rare »).
+- Le risque zéro n'existe pas : on fixe des seuils.
+`
+);
+PQ(11, 'Gestion des risques (1) : appréciation', 'risques', [
+  q(
+    'Que fournit ISO/IEC 27005 ?',
+    [
+      'Des lignes directrices pour gérer les risques de sécurité de l’information',
+      'Des exigences certifiables de gestion des risques',
+      'Des lignes directrices pour tout type de risque, quelle que soit sa nature'
+    ],
+    'Les risques de toute nature relèvent d’ISO 31000 ; 27005 est spécialisée et ne se certifie pas.'
+  ),
+  q(
+    'Quel critère compte dans le choix d’une méthode d’appréciation des risques ?',
+    [
+      'Sa compatibilité avec les exigences d’ISO/IEC 27001',
+      'Le fait qu’elle soit vendue par un éditeur reconnu',
+      'Le nombre de risques résiduels qu’elle permet d’accepter'
+    ],
+    'On regarde aussi la documentation, la formation, le support, le vocabulaire, la simplicité et le coût.'
+  ),
+  q(
+    'Que sont les biens essentiels, ou valeurs métier ?',
+    [
+      'Les informations et processus qui ont de la valeur pour l’organisation',
+      'Les bâtiments et entrepôts de l’organisation',
+      'Les composants du SI qui hébergent d’autres biens'
+    ],
+    'Les composants qui les portent sont les biens supports.'
+  ),
+  q(
+    'Quelle étape consiste à rechercher, reconnaître et décrire les risques ?',
+    ['L’identification', 'L’analyse', 'L’évaluation'],
+    'L’analyse détermine ensuite le niveau ; l’évaluation le compare aux critères.'
+  ),
+  q(
+    'Quelle étape compare le niveau de risque aux critères pour décider s’il est acceptable ?',
+    ['L’évaluation du risque', 'Le traitement du risque', 'L’acceptation du risque'],
+    'L’évaluation prépare la décision de traiter ou non, et les priorités.'
+  ),
+  q(
+    'L’équipe note les risques « faible, moyen, élevé » et rédige une note expliquant chaque note attribuée. Quelle technique ?',
+    ['Analyse qualitative', 'Analyse quantitative', 'Analyse semi-quantitative'],
+    'Les notes explicatives rendent l’analyse qualitative plus reproductible.'
+  ),
+  q(
+    'Quelle méthode de recherche de vulnérabilités est la plus minutieuse mais aussi la plus coûteuse ?',
+    ['La revue de code', 'Le scan automatisé', 'Le questionnaire aux utilisateurs'],
+    'Le scan est rapide mais produit des faux positifs.'
+  ),
+  q(
+    'Pour rendre une estimation de vraisemblance plus fiable, que recommande 27005 ?',
+    [
+      'Utiliser des catégories précises comme « une fois par an »',
+      'Laisser un seul expert décider pour éviter les débats',
+      'Ne jamais utiliser de sources externes'
+    ],
+    'Travail en équipe, sources externes, échelles adaptées et catégories sans ambiguïté.'
+  ),
+  vf(
+    'Une méthode d’appréciation développée en interne est acceptable si elle produit des résultats cohérents, valides et comparables.',
+    true,
+    '6.1.2 b) : la norme n’impose aucune méthode particulière.'
+  ),
+  ord(
+    'Remets dans l’ordre l’appréciation des risques',
+    [
+      'Fixer les critères',
+      'Identifier les risques et leurs propriétaires',
+      'Analyser les risques',
+      'Évaluer et prioriser'
+    ],
+    'Article 6.1.2 a) à e).'
+  )
+]);
+
+// ---------- Section 12 : gestion des risques (2) ----------
+PC(
+  'traitement',
+  `
+# Repères de la formation : traitement, communication et surveillance des risques
+- **Traitement** : processus qui **modifie** le risque. Options (27003) : **éviter** (arrêter l'activité ou supprimer la source), **prendre ou augmenter** un risque pour saisir une opportunité, **modifier** la vraisemblance ou les conséquences, **partager** (assurance, sous-traitance, financement), **conserver** (décision argumentée).
+- Choisir une option : les coûts ne doivent pas dépasser les bénéfices ; un traitement peut créer de nouveaux risques. Le **déni de risque** (refuser d'en assumer la gestion) est à proscrire.
+- **Risque résiduel** : ce qui reste **après** traitement ; il peut inclure des risques non identifiés. Les propriétaires en sont conscients et l'acceptent ; on le surveille.
+- Plan de traitement : option choisie, mesures, statut ; utile aussi : propriétaire, ressources, indicateurs, échéances, risque résiduel attendu. Les **propriétaires** l'approuvent et acceptent le résiduel ; la direction approuve le plan.
+- **Communication et concertation** : continues et dans les deux sens ; elles font comprendre les risques et les décisions ; plans de communication pour le fonctionnement normal et pour l'urgence. Le gestionnaire des risques joue le rôle de **consultant interne**.
+- **Surveillance** des facteurs qui font évoluer les risques : nouvelles sources de risque, nouveaux biens, valeur des biens, vulnérabilités exposées à de nouvelles menaces, nouveaux usages technologiques, **lois et règlements**, appétence au risque, incidents.
+- Informations documentées : critères, méthode, résultats (risques, propriétaires, priorités), décisions et justifications.
+`
+);
+PQ(12, 'Gestion des risques (2) : traitement et suivi', 'traitement', [
+  q(
+    'Quel processus a pour but de modifier le risque ?',
+    ['Le traitement du risque', 'L’évaluation du risque', 'L’identification du risque'],
+    'On choisit et met en œuvre des options pour faire face au risque.'
+  ),
+  q(
+    'Une boutique en ligne confie tout son paiement à un prestataire spécialisé pour réduire son exposition. Quelle option ?',
+    ['Le partage du risque', 'Le maintien du risque', 'L’évitement du risque'],
+    'L’externalisation et l’assurance sont les deux exemples classiques du partage.'
+  ),
+  q(
+    'Une entreprise ferme définitivement un portail client trop exposé. Quelle option de traitement ?',
+    ['L’évitement', 'La modification', 'Le partage'],
+    'On supprime l’activité à l’origine du risque.'
+  ),
+  vf(
+    'Le risque résiduel est le niveau de risque avant toute mesure.',
+    false,
+    'Avant les mesures, on parle de risque initial (ou inhérent). Le résiduel est ce qui reste après traitement.'
+  ),
+  q(
+    'À quoi sert la communication sur les risques ?',
+    [
+      'À faire comprendre les risques et les raisons des décisions prises',
+      'À transférer la responsabilité des risques à des tiers',
+      'À remplacer l’appréciation des risques'
+    ],
+    'Elle est continue, à double sens, et implique les propriétaires.'
+  ),
+  q(
+    'Quels facteurs faut-il surveiller en continu parce qu’ils font évoluer les risques ?',
+    [
+      'Les nouvelles sources de risque et les changements de lois',
+      'Uniquement les incidents survenus chez les concurrents',
+      'Uniquement le budget de la sécurité'
+    ],
+    'Nouvelles sources, nouveaux biens, valeur des biens, vulnérabilités, technologies, lois, appétence, incidents.'
+  ),
+  q(
+    'Le plan de traitement est prêt. Qui doit l’approuver et décider d’accepter les risques résiduels ?',
+    ['Les propriétaires des risques', 'L’équipe d’audit interne', 'Le chef de projet SMSI'],
+    '6.1.3 f) : la direction approuve aussi le plan dans le cadre de ses processus.'
+  ),
+  q(
+    'Le coût d’une mesure dépasse largement la perte qu’elle éviterait. Que peut décider l’organisation ?',
+    [
+      'Conserver le risque en documentant sa décision argumentée',
+      'Mettre la mesure en place quoi qu’il en coûte',
+      'Ignorer le risque sans rien écrire'
+    ],
+    'Une acceptation se justifie et se documente ; ignorer le risque serait du déni.'
+  ),
+  tri(
+    'Quelle option de traitement ?',
+    {
+      Éviter: ['Abandonner un projet trop risqué', 'Fermer un service exposé'],
+      Modifier: ['Ajouter une authentification forte', 'Chiffrer les sauvegardes'],
+      Partager: ['Souscrire une cyberassurance', 'Externaliser le paiement'],
+      Conserver: ['Accepter un risque faible en le documentant']
+    },
+    'Les options d’ISO/IEC 27003 pour les risques négatifs.'
+  )
+]);
+
+// ---------- Section 13 : déclaration d'applicabilité ----------
+PC(
+  'traitement',
+  `
+# Repères de la formation : la déclaration d'applicabilité (DdA)
+- La sélection des mesures fait partie du traitement : 1. options ; 2. mesures nécessaires (de **n'importe quelle source**) ; 3. **comparaison avec l'Annexe A** pour vérifier qu'aucune mesure nécessaire n'a été oubliée ; 4. DdA ; 5. plan de traitement.
+- La DdA est propre à 27001 (en anglais SoA). Elle contient : les mesures nécessaires, la **justification de leur inclusion**, leur état de mise en œuvre, la **justification de l'exclusion** de toute mesure de l'Annexe A.
+- Colonnes utiles : mesure, applicabilité, description (qui, quoi, quand, où, comment), justification (le pourquoi), informations documentées associées, responsable.
+- Une mesure est applicable si elle traite un risque, si la loi ou un contrat l'exige, etc. On choisit selon les **résultats de l'appréciation des risques**, ni trop (coûts inutiles) ni trop peu (risques non couverts). La plupart des organismes en retiennent plus de 80.
+- Mesures venues d'autres référentiels (COBIT, PCI DSS…) : elles figurent aussi dans la DdA.
+- Exemples d'exclusion acceptables : télétravail (6.7) **interdit** dans l'entreprise ; vérification des candidats (6.1) **interdite** par un accord collectif. On peut aussi déclarer une mesure applicable en précisant ses limites.
+`
+);
+PQ(13, 'Déclaration d’applicabilité', 'traitement', [
+  q(
+    'Qu’exige ISO/IEC 27001 dans la déclaration d’applicabilité ?',
+    [
+      'La justification de l’exclusion de toute mesure de l’Annexe A',
+      'Le calendrier des audits de chaque mesure',
+      'Le nom des salariés qui utilisent chaque mesure'
+    ],
+    'Mesures nécessaires, justification d’inclusion, état de mise en œuvre et justification des exclusions.'
+  ),
+  q(
+    'Sur quelle base choisit-on les mesures de l’Annexe A ?',
+    [
+      'Sur les résultats de l’appréciation des risques',
+      'Sur la seule préférence de la direction',
+      'Sur le rapport du dernier audit interne'
+    ],
+    'On passe en revue les 93 mesures à la lumière des risques identifiés.'
+  ),
+  vf(
+    'Une organisation doit choisir ses mesures uniquement dans l’Annexe A.',
+    false,
+    'L’Annexe A n’est pas exhaustive : on peut ajouter des mesures d’autres sources, qui figurent alors aussi dans la DdA.'
+  ),
+  q(
+    'Quelle justification d’exclusion est la plus solide ?',
+    [
+      'La mesure est interdite par une obligation légale ou un accord applicable',
+      'La mesure complique les processus et coûte du temps',
+      'La mesure n’est pas utilisée par les concurrents'
+    ],
+    'Une exclusion doit reposer sur un motif fondé et légitime, jamais sur le confort.'
+  ),
+  q(
+    'Le télétravail est interdit dans l’entreprise. Comment traiter la mesure 6.7 dans la DdA ?',
+    [
+      'L’exclure en indiquant que le travail à distance est interdit',
+      'La supprimer de la DdA sans rien écrire',
+      'La déclarer mise en œuvre pour éviter une question de l’auditeur'
+    ],
+    'Toute mesure de l’Annexe A apparaît dans la DdA, incluse ou exclue avec sa justification.'
+  ),
+  q(
+    'À quoi sert la comparaison des mesures retenues avec l’Annexe A ?',
+    [
+      'À vérifier qu’aucune mesure nécessaire n’a été oubliée',
+      'À obtenir la liste définitive des mesures obligatoires',
+      'À calculer le niveau de risque résiduel'
+    ],
+    'C’est un contrôle de cohérence, pas une liste à appliquer en bloc.'
+  ),
+  q(
+    'Pourquoi éviter de déclarer applicables plus de mesures que nécessaire ?',
+    [
+      'Elles coûtent sans apporter de bénéfice',
+      'La norme limite le nombre de mesures à 80',
+      'L’auditeur refuse les DdA de plus de 50 mesures'
+    ],
+    'Trop de mesures = dépenses inutiles ; trop peu = risques non couverts.'
+  ),
+  rel(
+    'Relie chaque colonne de la DdA à son contenu',
+    [
+      ['Applicabilité', 'Oui ou non pour l’organisation'],
+      ['Justification', 'Pourquoi la mesure est retenue ou exclue'],
+      ['Description', 'Qui fait quoi, quand, où et comment'],
+      ['Responsabilité', 'Fonction chargée de la mesure']
+    ],
+    'Plus les informations documentées associées à chaque mesure.'
+  )
+]);
+
+// ─── src/10-cours/28d_pecb_j3.js ───
+/**
+ * Repères de la formation PECB Lead Implementer : jour 3 (sections 14 à 21)
+ */
+
+// ---------- Section 14 : sélection et conception des mesures ----------
+PC(
+  'fonction',
+  `
+# Repères de la formation : concevoir les mesures
+- Article 8.1 : planifier, mettre en œuvre et maîtriser les processus, maîtriser les changements prévus ou non, et contrôler les **processus externalisés** (planifiés, surveillés, revus).
+- Trois activités : **analyser l'architecture de sécurité**, **préparer la mise en œuvre**, **concevoir et décrire** les mesures.
+- **Architecture de sécurité** : ensemble de pratiques qui répondent aux exigences de sécurité **au niveau du système** ; des services communs réutilisés par plusieurs applications et processus.
+|Service commun|Rôle|
+|Contrôle d'accès|identification des utilisateurs et authentification partagée|
+|Contrôle des limites|transfert d'informations d'un ensemble de systèmes à un autre, zones et points de passage|
+|Intégrité|détecter et corriger automatiquement la corruption|
+|Cryptographie|hachage et chiffrement réutilisables par tous les systèmes|
+|Audit et surveillance|collecte, stockage et analyse sûrs des événements (journaux centralisés, IDS)|
+- Cadres d'architecture : **Zachman** (grille 6 × 6, 36 cellules), **SABSA** (six questions : actifs/quoi, motivation/pourquoi, processus/comment, personnes/qui, lieu/où, temps/quand, sur six couches), **TOGAF** (objectifs et feuille de route), **OSA** (fonctions et mesures techniques).
+- Cycle de vie d'un système (NIST SP 800-27) : initiation, développement ou acquisition, mise en œuvre, exploitation et maintenance, élimination.
+- **Préparer** : ressources, **analyse des coûts**, compétences, calendrier par mesure, informations documentées, liste des tâches, résultats attendus. Écrire politiques et procédures avant de déployer, en **impliquant les salariés** concernés (cela les motive), sans perturber l'activité.
+- 27001 n'impose **aucune méthode** pour documenter la conception des mesures.
+`
+);
+PQ(14, 'Sélection et conception des mesures', 'fonction', [
+  q(
+    'À quel niveau une architecture de sécurité répond-elle aux exigences de sécurité ?',
+    ['Au niveau du système', 'Au niveau d’un poste de travail isolé', 'Au niveau d’un seul utilisateur'],
+    'Elle conçoit des services de sécurité partagés par plusieurs applications, systèmes et processus.'
+  ),
+  q(
+    'Quel service commun facilite l’identification des utilisateurs et l’authentification partagée dans toute l’organisation ?',
+    ['Le contrôle d’accès', 'Le contrôle des limites', 'La cryptographie'],
+    'Le contrôle des limites gère les transferts entre systèmes ; la cryptographie fournit hachage et chiffrement.'
+  ),
+  q(
+    'Quelles sont les six dimensions de la matrice SABSA ?',
+    [
+      'Actifs, motivation, processus, personnes, lieu, temps',
+      'Budget, planning, outils, équipe, audit, risques',
+      'Confidentialité, intégrité, disponibilité, traçabilité, preuve, authenticité'
+    ],
+    'Ce sont les six questions quoi, pourquoi, comment, qui, où, quand.'
+  ),
+  q(
+    'Que faut-il faire, entre autres, pour préparer la mise en œuvre des mesures ?',
+    [
+      'Réaliser une analyse des coûts et préparer les informations documentées',
+      'Lancer l’audit de certification',
+      'Supprimer les mesures existantes'
+    ],
+    'Aussi : ressources, compétences, calendrier, liste des tâches et résultats attendus.'
+  ),
+  q(
+    'Pourquoi associer les salariés à la rédaction des procédures de sécurité ?',
+    [
+      'Cela les motive à contribuer à la mise en œuvre',
+      'La norme l’impose pour chaque procédure',
+      'Cela dispense de les former'
+    ],
+    'Les personnes qui ont des responsabilités de sécurité participent à la rédaction, la revue et la validation.'
+  ),
+  vf(
+    'ISO/IEC 27001 impose une méthode de documentation précise pour décrire la conception des mesures.',
+    false,
+    'L’organisation choisit la forme qui lui convient : texte, schémas, tableaux…'
+  ),
+  ord(
+    'Remets dans l’ordre le cycle de vie d’un système d’information',
+    [
+      'Initiation',
+      'Développement ou acquisition',
+      'Mise en œuvre',
+      'Exploitation et maintenance',
+      'Élimination'
+    ],
+    'Les cinq étapes du NIST SP 800-27.'
+  ),
+  q(
+    'Quel service commun collecte et analyse les événements de sécurité, par exemple avec un IDS ?',
+    ['Audit et surveillance', 'Intégrité', 'Contrôle des limites'],
+    'Il assure la collecte, le stockage et l’analyse sûrs des événements.'
+  )
+]);
+
+// ---------- Section 15 : mise en œuvre des mesures de l'Annexe A ----------
+PC(
+  'aorg',
+  `
+# Repères de la formation : quelques mesures souvent interrogées
+- 93 mesures, **4 thèmes** : organisationnelles (5.1 à 5.37), personnes (6.1 à 6.8), physiques (7.1 à 7.14), technologiques (8.1 à 8.34).
+- **5.3 Séparation des tâches** : réduire fraude, erreur et contournement en séparant les tâches incompatibles.
+- **5.7 Renseignement sur les menaces** : connaître les menaces pour prendre les bonnes mesures d'atténuation.
+- **5.29 Sécurité pendant une perturbation** (mesure organisationnelle) : prévoir comment garder le bon niveau de sécurité pendant une crise.
+- **5.37 Procédures d'exploitation documentées** : disponibles pour **toutes les personnes qui en ont besoin**.
+- **6.1 Sélection des candidats** : s'assurer que chacun est éligible et apte au poste visé.
+- **8.13 Sauvegarde** : copies **tenues à jour et testées** selon une politique thématique ; une sauvegarde jamais restaurée ne prouve rien.
+- **8.34 Tests d'audit** : planifier et convenir des tests sur les systèmes en production entre le testeur et la direction concernée.
+- Cryptographie (8.24) : règles d'usage du chiffrement, y compris la **gestion des clés**.
+`
+);
+PQ(15, 'Mise en œuvre des mesures de l’Annexe A', 'aorg', [
+  q(
+    'En combien de thèmes sont réparties les 93 mesures de l’Annexe A ?',
+    ['Quatre', 'Trois', 'Cinq'],
+    'Organisationnelles, personnes, physiques, technologiques.'
+  ),
+  q(
+    'Quel est le but de la mesure 6.1 sur la sélection des candidats ?',
+    [
+      'S’assurer que les personnes sont éligibles et aptes au poste visé',
+      'Faire connaître à chacun ses responsabilités de sécurité',
+      'Protéger l’organisation lors d’un changement de poste'
+    ],
+    'Les deux autres réponses relèvent des mesures 6.2 et 6.5.'
+  ),
+  q(
+    'Qui doit pouvoir consulter les procédures d’exploitation des moyens de traitement de l’information ?',
+    ['Toutes les personnes qui en ont besoin', 'Uniquement la direction', 'Uniquement leur rédacteur'],
+    'Mesure 5.37 : documentées et mises à disposition du personnel concerné.'
+  ),
+  q(
+    'Que demande la mesure 8.34 avant un test d’audit sur un système en production ?',
+    [
+      'Que le testeur et la direction concernée planifient et conviennent des tests',
+      'Que le testeur copie toute la base de production',
+      'Que les tests aient lieu sans prévenir personne'
+    ],
+    'On évite ainsi de perturber l’exploitation.'
+  ),
+  q(
+    'Quel est l’objectif de la mesure 5.7 Renseignement sur les menaces ?',
+    [
+      'Connaître l’environnement des menaces pour prendre les mesures adaptées',
+      'Garantir la circulation des informations entre services',
+      'Traiter la sécurité dans la gestion de projet'
+    ],
+    'Les deux autres correspondent aux mesures 5.14 et 5.8.'
+  ),
+  q(
+    'Pour limiter fraude et erreurs, une société sépare la saisie, la validation et le paiement des factures. Quelle mesure ?',
+    ['5.3 Séparation des tâches', '5.2 Rôles et responsabilités', '5.4 Responsabilités de la direction'],
+    'Des tâches incompatibles ne doivent pas être confiées à la même personne.'
+  ),
+  q(
+    'Une entreprise fait des sauvegardes chaque nuit mais n’a jamais testé de restauration. Quelle mesure est mal appliquée ?',
+    ['8.13 Sauvegarde des informations', '5.29 Sécurité pendant une perturbation', '8.14 Redondance'],
+    'La mesure demande des copies tenues à jour et testées régulièrement.'
+  ),
+  q(
+    'Planifier comment maintenir la sécurité pendant une catastrophe ou une cyberattaque : de quel type de mesure s’agit-il ?',
+    ['Organisationnelle', 'Physique', 'Technologique'],
+    'C’est la mesure 5.29, dans le thème organisationnel.'
+  ),
+  tri(
+    'Dans quel thème de l’Annexe A ?',
+    {
+      Organisationnelles: ['Séparation des tâches', 'Renseignement sur les menaces'],
+      Personnes: ['Sélection des candidats', 'Travail à distance'],
+      Physiques: ['Bureau propre et écran vide', 'Sécurité du câblage'],
+      Technologiques: ['Sauvegarde des informations', 'Gestion des changements']
+    },
+    '5 = organisationnelles, 6 = personnes, 7 = physiques, 8 = technologiques.'
+  )
+]);
+
+// ---------- Section 16 : gestion des informations documentées ----------
+PC(
+  'objdoc',
+  `
+# Repères de la formation : gérer les informations documentées
+- 7.5.1 : celles qu'exige la norme **et** celles que l'organisation juge nécessaires (l'étendue dépend de la taille, de la complexité et des compétences). 7.5.2 : identification, format et support, revue et approbation. 7.5.3 : disponibles, protégées, distribuées, stockées, versionnées, conservées puis supprimées ; celles d'origine externe sont aussi maîtrisées. Il faut une **procédure** de maîtrise des informations documentées.
+- Trois critères d'approbation : **contenu** (le minimum utile), **format** (cohérent), **cycle de vie** (maîtrisé).
+|Niveau|Contenu|
+|1|politiques, DdA, domaine d'application : le cadre de gouvernance|
+|2|description des processus et des mesures|
+|3|procédures : le détail des tâches|
+|4|enregistrements : les preuves|
+- Vocabulaire : « **doit** » = exigence ; « **il convient** » = recommandation ; « **peut** » = autorisation ou possibilité. Écrire « doit » dans sa propre procédure crée une exigence du SMSI : ne pas l'appliquer devient une non-conformité.
+- Liste maîtresse : identifiant unique, titre, type, auteur et approbateur désignés par leur **rôle**, dates (format AAAA-MM-JJ), version, classification.
+- Types : **politique** (intentions), **procédure** (instructions précises sur les actions à mener), **ligne directrice** (conseils), **guide** (instructions détaillées d'installation, d'utilisation ou de maintenance d'un système), **processus narratif** (explique le fonctionnement d'un processus), formulaire, fiche technique, charte, manuel.
+- Cycle de vie : identification, création, classification, revue et modification, **approbation (finaliser et signer)**, distribution, utilisation, archivage, élimination.
+- Un système de gestion documentaire (GED, wiki) apporte accès, diffusion, archivage, **traçabilité** et accès sécurisé. Inutile de bâtir un système complexe : la documentation doit servir le SMSI.
+- Registre des enregistrements : stockage, responsable, durée de conservation, classification (ex. registre des visiteurs, fiches d'incident, comptes rendus de revue).
+`
+);
+PQ(16, 'Gestion des informations documentées', 'objdoc', [
+  q(
+    'Pour respecter l’article 7.5.3, que doit faire l’organisation, entre autres ?',
+    [
+      'Établir une procédure de maîtrise des informations documentées',
+      'Réserver toute la documentation à la direction',
+      'Chiffrer chaque enregistrement dans une base unique'
+    ],
+    'La maîtrise couvre la distribution, l’accès, le stockage, les versions, la conservation et la suppression.'
+  ),
+  vf(
+    'Pour être conforme, il faut un système de gestion documentaire complexe.',
+    false,
+    'Les informations sont créées, tenues à jour et protégées pour faire fonctionner le SMSI ; la complexité n’est pas un objectif.'
+  ),
+  q(
+    'Quel type de document décrit précisément les actions à réaliser ?',
+    ['Une procédure', 'Un guide', 'Un processus narratif'],
+    'Le guide explique l’installation, l’utilisation ou la maintenance d’un système ; le processus narratif explique comment fonctionne un processus.'
+  ),
+  q(
+    'Quel est le rôle de l’étape d’approbation dans le cycle de vie d’un document ?',
+    [
+      'Finaliser et signer le document avant sa diffusion',
+      'Le distribuer à toutes les parties intéressées',
+      'Rechercher des pistes d’amélioration'
+    ],
+    'Une fois approuvé, le document est prêt à être distribué et utilisé.'
+  ),
+  q(
+    'Qu’apporte un système de gestion des informations documentées ?',
+    [
+      'Un accès, une diffusion et un archivage faciles, ainsi que la traçabilité',
+      'La suppression de toute procédure papier',
+      'La certification automatique des documents'
+    ],
+    'Il gère tout le cycle de vie avec des droits d’accès adaptés.'
+  ),
+  q(
+    'Une procédure interne dit que les sauvegardes « doivent » être vérifiées chaque matin. L’auditeur constate qu’elles ne le sont pas. Que se passe-t-il ?',
+    [
+      'C’est une non-conformité : l’organisation s’est fixé une exigence',
+      'Rien, car la norme n’exige pas une vérification quotidienne',
+      'C’est une simple opportunité d’amélioration'
+    ],
+    'Avec « il convient », ce serait une recommandation ; avec « doit », c’est une exigence du SMSI.'
+  ),
+  ord(
+    'Remets dans l’ordre le cycle de vie d’un document',
+    [
+      'Identification',
+      'Création',
+      'Classification',
+      'Revue et modification',
+      'Approbation',
+      'Distribution',
+      'Utilisation',
+      'Archivage',
+      'Élimination'
+    ],
+    'Neuf étapes, de l’identification du besoin à la suppression.'
+  ),
+  tri(
+    'À quel niveau de la pyramide documentaire ?',
+    {
+      'Niveau 1 : gouvernance': ['Politique de sécurité', 'Déclaration d’applicabilité'],
+      'Niveau 3 : procédures': ['Procédure de création de compte', 'Mode opératoire de restauration'],
+      'Niveau 4 : enregistrements': ['Registre des visiteurs', 'Rapport d’audit interne']
+    },
+    'Le niveau 2 décrit les processus et les mesures.'
+  ),
+  q(
+    'Comment désigner l’auteur et l’approbateur dans la liste maîtresse des documents ?',
+    ['Par leur rôle', 'Uniquement par leurs initiales', 'Par leur numéro de badge'],
+    'Le rôle reste valable même quand les personnes changent ; on note nom et date à chaque version.'
+  )
+]);
+
+// ---------- Section 17 : tendances et technologies ----------
+PC(
+  'atech',
+  `
+# Repères de la formation : tendances et technologies
+- **Big data** : trois V = **volume**, **variété**, **vélocité**. Données **structurées** (modèle défini : bases SQL, fichiers Excel) ou **non structurées** (pas de modèle prédéfini : MongoDB, Apache Giraph).
+- **IA faible** : une tâche précise, son atout est l'**automatisation** (assistants vocaux, recommandations). **IA forte** (générale) : résoudre de nouveaux problèmes, pensée critique ; pas encore d'exemple pratique.
+- Risques de l'IA : gestion des données, problèmes technologiques, failles de sécurité, modèles défaillants ou biaisés, interaction homme-machine.
+- **Apprentissage automatique** : supervisé (classification, régression), non supervisé (clustering), par renforcement (récompense). Algorithmes : régression linéaire et logistique, arbres de décision. IA et apprentissage automatique ne sont **pas** synonymes.
+- Menaces sur l'apprentissage automatique : porte dérobée et empoisonnement des données **pendant** l'entraînement ; exemples adverses, vol de modèle, récupération des données d'entraînement **après**.
+- **Cloud** : public (ressources partagées entre clients), privé (dédié à un client), hybride. **IaaS** : le fournisseur gère virtualisation, serveurs, stockage et réseau ; le client gère système, middleware, applications et données. **PaaS** : le client garde ses applications et données. **SaaS** : tout est fourni, mais les données restent celles du client.
+- **Responsabilité partagée** : sécurité **du** cloud = fournisseur ; sécurité **dans** le cloud = client.
+- Mots de passe jugés insuffisants : biométrie, IDaaS, FIDO.
+`
+);
+PQ(17, 'Tendances et technologies', 'atech', [
+  q(
+    'Lequel ne fait PAS partie des trois V du big data ?',
+    ['Variance', 'Vélocité', 'Volume'],
+    'Les trois V : volume, variété, vélocité.'
+  ),
+  vf(
+    'Les données structurées n’ont pas de modèle prédéfini et reposent sur des données binaires.',
+    false,
+    'C’est l’inverse : cela décrit les données non structurées. Les structurées suivent un modèle (tables SQL, Excel).'
+  ),
+  q(
+    'Lequel de ces exemples correspond à des données non structurées ?',
+    ['Une base MongoDB', 'Une base SQL relationnelle', 'Un classeur Excel en tableaux'],
+    'SQL et Excel organisent les données en lignes et colonnes.'
+  ),
+  q(
+    'Quel est l’atout principal d’une IA faible ?',
+    ['L’automatisation de tâches précises', 'La pensée critique', 'La résolution de problèmes inédits'],
+    'Les deux autres sont les promesses de l’IA forte.'
+  ),
+  q(
+    'Régression logistique et arbres de décision sont des algorithmes typiques…',
+    ['de l’apprentissage automatique', 'du cloud computing', 'de la cryptographie'],
+    'Ce sont des algorithmes d’apprentissage supervisé.'
+  ),
+  q(
+    'Dans quel modèle de déploiement les mêmes ressources sont-elles partagées entre plusieurs clients ?',
+    ['Le cloud public', 'Le cloud privé', 'Le cloud hybride'],
+    'Le cloud public est multi-locataires.'
+  ),
+  q(
+    'En IaaS, que fournit le prestataire cloud ?',
+    [
+      'La virtualisation, les serveurs, le stockage et le réseau',
+      'Les applications et les données',
+      'Le middleware et le runtime'
+    ],
+    'Le client gère système d’exploitation, middleware, runtime, applications et données.'
+  ),
+  q(
+    'Quelle affirmation sur l’apprentissage automatique est juste ?',
+    [
+      'Il existe un apprentissage supervisé, non supervisé et par renforcement',
+      'C’est un autre nom de l’intelligence artificielle',
+      'C’est un service hébergé sur Internet'
+    ],
+    'L’apprentissage automatique est une branche de l’IA, pas un synonyme.'
+  ),
+  q(
+    'Dans le modèle de responsabilité partagée, qui sécurise la configuration des systèmes invités en IaaS ?',
+    ['Le client', 'Le fournisseur', 'L’organisme de certification'],
+    'Le fournisseur sécurise le cloud lui-même ; le client sécurise ce qu’il y déploie.'
+  ),
+  q(
+    'Un attaquant glisse de fausses données dans le jeu d’entraînement d’un modèle de détection de fraude. Quelle menace ?',
+    ['L’empoisonnement des données d’entraînement', 'Le vol de modèle', 'L’attaque par inversion de modèle'],
+    'Elle agit pendant l’entraînement ; vol et inversion visent le modèle déjà entraîné.'
+  )
+]);
+
+// ---------- Section 18 : communication ----------
+PC(
+  'support',
+  `
+# Repères de la formation : la communication
+- 7.4 : décider **sur quoi**, **quand**, **avec qui** et **comment** communiquer. 27003 ajoute : qui est **autorisé** à communiquer (en interne et en externe), les déclencheurs, des messages préparés à l'avance (incident, crise), les listes de destinataires, des canaux dédiés et protégés, la vérification que le message est reçu et compris.
+- Principes : **transparence** (processus, méthodes, hypothèses expliqués, en respectant la **confidentialité**), **adéquation** (format, langue et médias adaptés à chaque public), **crédibilité** (informations vraies et exactes), **réactivité** (réponses complètes et rapides), **clarté** (sans ambiguïté).
+- Démarche : définir des objectifs (précis, mesurables, réalistes, datés), choisir les publics, bâtir la stratégie (la direction s'engage sur les ressources), mener les actions, évaluer leur efficacité.
+- Le moyen dépend du but : consulter, comprendre, informer, persuader ou impliquer (site web, réunions, affiches, ateliers, e-mails, communiqués…). On teste les supports avant de les déployer.
+- Exemples d'objectifs : faire connaître la performance du SMSI, expliquer son importance, rappeler les rôles, établir un dialogue transparent avec clients et parties prenantes.
+`
+);
+PQ(18, 'Communication', 'support', [
+  q(
+    'Quel critère de sécurité peut limiter la transparence d’une communication s’il est mal pris en compte ?',
+    ['La confidentialité', 'L’intégrité', 'La disponibilité'],
+    'On explique processus et méthodes sans divulguer ce qui est sensible.'
+  ),
+  q(
+    'Lequel de ces énoncés est un objectif de communication du SMSI ?',
+    [
+      'Faire connaître la performance du SMSI et dialoguer de façon transparente avec les clients',
+      'Réduire le nombre de serveurs de messagerie',
+      'Diminuer la bande passante utilisée'
+    ],
+    'Les objectifs de communication servent l’adhésion et la confiance.'
+  ),
+  vf(
+    'Le choix des outils de communication dépend surtout du but recherché : consulter, informer, impliquer…',
+    true,
+    'On adapte aussi la langue, les supports et le ton au public visé.'
+  ),
+  q(
+    'Selon ISO/IEC 27003, que faut-il prévoir pour les communications liées au SMSI ?',
+    [
+      'Le contenu, le moment, les destinataires, les responsables et le processus utilisé',
+      'Le type de chiffrement des e-mails et la bande passante',
+      'L’emplacement physique des serveurs de messagerie'
+    ],
+    'C’est la traduction concrète du quoi, quand, à qui, comment de l’article 7.4.'
+  ),
+  q(
+    'Quel principe consiste à adapter format, langue et médias aux besoins de chaque public ?',
+    ['L’adéquation', 'La crédibilité', 'La réactivité'],
+    'Il permet à chacun de participer pleinement.'
+  ),
+  q(
+    'Après une fuite de données, qui doit communiquer avec la presse ?',
+    [
+      'La personne désignée à l’avance pour la communication externe',
+      'Le premier salarié qui reçoit un appel de journaliste',
+      'Le prestataire informatique'
+    ],
+    '27003 recommande de définir qui est autorisé à communiquer, avec des messages préparés.'
+  ),
+  rel(
+    'Relie chaque principe à sa définition',
+    [
+      ['Transparence', 'Expliquer méthodes et hypothèses en respectant la confidentialité'],
+      ['Crédibilité', 'Donner des informations vraies et exactes'],
+      ['Réactivité', 'Répondre vite et complètement aux questions'],
+      ['Clarté', 'Éviter toute ambiguïté']
+    ],
+    'Avec l’adéquation, ce sont les cinq principes d’une communication efficace.'
+  )
+]);
+
+// ---------- Section 19 : compétence et sensibilisation ----------
+PC(
+  'support',
+  `
+# Repères de la formation : compétence, formation, sensibilisation
+- 7.2 : déterminer les compétences nécessaires ; les assurer par la **formation initiale, professionnelle ou l'expérience** ; agir si besoin (formation, mentorat, réaffectation, recrutement) et **évaluer l'efficacité** ; garder des preuves.
+- 7.3 : chacun connaît la politique, sa contribution à l'efficacité du SMSI et les conséquences d'un manquement.
+- **Compétence** : aptitude à mettre en pratique connaissances et savoir-faire pour obtenir un résultat. **Développement du personnel** (ISO 10015) : encourager l'acquisition de compétences nouvelles en créant des occasions d'apprendre et de mettre en pratique.
+- **Écart de compétences** = niveau **actuel** comparé au niveau **requis**, à l'échelle de l'organisation, de l'équipe et de l'individu.
+- **Formation** : acquérir connaissances, savoir-faire et comportements pour une exigence précise. **Sensibilisation** : informer et impliquer pour faire évoluer les comportements.
+- Thèmes de sensibilisation : politique de sécurité, **mots de passe**, logiciels malveillants, usage d'Internet, e-mails (spam, **hameçonnage**), incidents, sauvegarde, chiffrement, portables et smartphones, logiciels personnels, propriété intellectuelle.
+- Évaluer une formation avec **Kirkpatrick** : 1. réaction, 2. apprentissage, 3. comportement au travail, 4. résultats pour l'organisation.
+- Sensibiliser : messages adaptés à chaque public, rappels réguliers, tests de compréhension, exemples de bons et mauvais comportements.
+`
+);
+PQ(19, 'Compétence et sensibilisation', 'support', [
+  q(
+    'Sur quelle base l’organisation s’assure-t-elle que les personnes sont compétentes ?',
+    [
+      'Une formation initiale, une formation professionnelle ou une expérience appropriée',
+      'L’ancienneté dans l’entreprise',
+      'La simple lecture de la politique de sécurité'
+    ],
+    'Article 7.2 b), avec des preuves conservées.'
+  ),
+  q(
+    'Comment détermine-t-on un écart de compétences ?',
+    [
+      'En comparant le niveau actuel au niveau requis',
+      'En comparant le niveau actuel à celui de l’an dernier',
+      'En lisant les résultats de la dernière sensibilisation'
+    ],
+    'L’écart guide les actions de développement à prioriser.'
+  ),
+  q(
+    'Un salarié a cliqué sur un lien piégé reçu par e-mail. Quelle action prévient le mieux la récidive ?',
+    [
+      'Un programme de sensibilisation à l’ingénierie sociale et aux risques des e-mails',
+      'Une formation sur le contrôle d’accès physique',
+      'La suppression de la messagerie pour tout le personnel'
+    ],
+    'Hameçonnage et spam font partie des thèmes essentiels de la sensibilisation.'
+  ),
+  q(
+    'Quel thème doit figurer en priorité dans un programme de sensibilisation ?',
+    [
+      'L’usage des mots de passe',
+      'Le paramétrage de l’antivirus sur les serveurs',
+      'La liste des documents exigés par la norme'
+    ],
+    'La sensibilisation vise les comportements de tous, pas les réglages techniques.'
+  ),
+  q(
+    'Le support doit apprendre à vérifier l’identité d’un client au téléphone ; tout le personnel doit connaître la politique. Formation ou sensibilisation ?',
+    [
+      'Formation pour le support, sensibilisation pour tout le personnel',
+      'Sensibilisation pour le support, formation pour tout le personnel',
+      'Formation dans les deux cas'
+    ],
+    'On forme pour un rôle ; on sensibilise tout le monde.'
+  ),
+  q(
+    'Un mois après une formation, le manager vérifie que les équipes verrouillent bien leur poste. Quel niveau de Kirkpatrick ?',
+    ['Niveau 3 : comportement', 'Niveau 1 : réaction', 'Niveau 4 : résultats'],
+    'On mesure l’application au travail de ce qui a été appris.'
+  ),
+  tr(
+    'Le [développement] du personnel consiste à encourager l’acquisition de [compétences] nouvelles en créant des occasions d’apprendre et de pratiquer.',
+    ['recrutement', 'sanctions'],
+    'Définition inspirée d’ISO 10015.'
+  ),
+  ord(
+    'Remets dans l’ordre les niveaux d’évaluation de Kirkpatrick',
+    ['Réaction', 'Apprentissage', 'Comportement', 'Résultats'],
+    'De la satisfaction immédiate à l’effet sur l’organisation.'
+  )
+]);
+
+// ---------- Section 20 : opérations de sécurité (1) ----------
+PC(
+  'fonction',
+  `
+# Repères de la formation : opérations et gestion du changement
+- 8.2 : apprécier les risques à intervalles planifiés et lors de changements importants (au moins une fois par an conseillé) ; 8.3 : mettre en œuvre le plan de traitement.
+- Gestion du changement : **soumettre** la demande, l'**examiner**, **coordonner**, **mettre en œuvre**, **mesurer les résultats** (revue après mise en œuvre, audit, **métriques de changement**, rapports). Avant de basculer : plan de communication, pas trop de nouveaux processus à la fois, formation si besoin.
+- Normes non certifiables : **27032** (sécurité sur Internet, coopération des acteurs du cyberespace), **27035-1** (concepts et phases des incidents), **27035-2** (préparer la réponse et tirer les leçons).
+- **NIST CSF** : identifier, protéger, détecter, répondre, rétablir.
+- **SOC** : experts, analystes, ingénieurs et responsables qui supervisent les opérations de sécurité pour détecter et traiter les problèmes au plus tôt.
+- La direction s'assure que chacun dans le domaine d'application comprend l'importance de la politique de gestion des incidents.
+`
+);
+PQ(20, 'Gestion des opérations de sécurité (1)', 'fonction', [
+  q(
+    'Que comprend la phase « mesurer les résultats » d’un changement ?',
+    [
+      'Produire des métriques de changement et faire une revue après mise en œuvre',
+      'Vérifier les spécifications avant le dépôt de la demande',
+      'Réserver le temps nécessaire au changement'
+    ],
+    'On mesure aussi par un audit et on diffuse des rapports.'
+  ),
+  q(
+    'Laquelle de ces affirmations est juste ?',
+    [
+      'On ne peut pas être certifié selon ISO/IEC 27032',
+      'On peut être certifié selon ISO/IEC 27035-1',
+      'On peut être certifié selon ISO/IEC 27035-2'
+    ],
+    'Ces trois normes sont des lignes directrices.'
+  ),
+  q(
+    'Quelle norme guide les acteurs du cyberespace sur les pratiques de sécurité sur Internet ?',
+    ['ISO/IEC 27032', 'ISO/IEC 27035-2', 'ISO/IEC 27031'],
+    '27035 traite des incidents ; 27031 de la préparation des TIC à la continuité.'
+  ),
+  q(
+    'Qu’est-ce que l’équipe d’un centre des opérations de sécurité (SOC) ?',
+    [
+      'Des experts, analystes, ingénieurs et responsables qui supervisent les opérations de sécurité',
+      'Les coordinateurs des programmes de sensibilisation',
+      'Les auditeurs internes de l’organisation'
+    ],
+    'Le SOC détecte, analyse et traite les problèmes de sécurité.'
+  ),
+  vf(
+    'La direction doit faire comprendre à tous les membres du domaine d’application l’importance de la politique de gestion des incidents.',
+    true,
+    'Lors d’un incident, personne ne doit douter de ce qu’il faut faire.'
+  ),
+  ord(
+    'Remets dans l’ordre le processus de gestion du changement',
+    [
+      'Soumettre la demande',
+      'Examiner la demande',
+      'Coordonner le changement',
+      'Mettre en œuvre le changement',
+      'Mesurer les résultats'
+    ],
+    'De la demande à la revue après mise en œuvre.'
+  ),
+  q(
+    'Quelles sont les cinq fonctions du cadre de cybersécurité du NIST ?',
+    [
+      'Identifier, protéger, détecter, répondre, rétablir',
+      'Planifier, faire, vérifier, agir, améliorer',
+      'Collecter, examiner, analyser, rapporter, archiver'
+    ],
+    'La deuxième liste rappelle le PDCA ; la troisième, la criminalistique.'
+  )
+]);
+
+// ---------- Section 21 : opérations de sécurité (2) ----------
+PC(
+  'incidents',
+  `
+# Repères de la formation : incidents, criminalistique, continuité
+- **Événement** : possible violation de la sécurité ou échec d'une mesure. **Incident** : événement qualifié, qui peut nuire aux actifs ou aux activités (forte probabilité de compromission).
+|Phase (27035-1)|Ce qu'on fait|
+|1. Planifier et préparer|politique et plan de gestion des incidents, engagement de la direction, équipes|
+|2. Détecter et déclarer|surveiller, recueillir et déclarer les événements|
+|3. Apprécier et décider|le coordonnateur trie, analyse, priorise : **incident ou fausse alerte** ?|
+|4. Répondre|l'équipe de réponse enquête ; si maîtrisé : confinement, éradication, reprise ; sinon : gestion de crise|
+|5. Tirer les leçons|documenter, améliorer politiques, risques et plans ; **indicateurs** et actions correctives et préventives|
+- Équipe de gestion des incidents : surveillance constante, réponses proactives, gestion des journaux. Services de l'équipe de réponse : réactifs, proactifs, gestion de la qualité.
+- **Criminalistique numérique** (NIST SP 800-86) : **collecter, examiner, analyser, rapporter**. Pour la mesure 5.28, compétences internes ou consultants externes.
+- **Continuité d'activité** : identifie les dangers, prévoit la réponse, fixe les priorités de reprise, protège les intérêts des parties intéressées. **Reprise après sinistre** : traite l'impact direct (panne, faille, ouragan) et en arrête les effets au plus vite.
+`
+);
+PQ(21, 'Gestion des opérations de sécurité (2) : incidents', 'incidents', [
+  q(
+    'Le support reçoit un signalement, remplit le ticket, l’analyse et fixe sa priorité. Dans quelle phase est-on ?',
+    ['Apprécier et décider', 'Détecter et déclarer', 'Tirer les leçons'],
+    'C’est ici qu’on décide s’il s’agit d’un vrai incident ou d’une fausse alerte.'
+  ),
+  q(
+    'Quelle tâche revient à l’équipe de gestion des incidents ?',
+    [
+      'La surveillance constante, les réponses proactives et la gestion des journaux',
+      'L’approbation de la politique de sécurité',
+      'L’audit de conformité annuel à ISO/IEC 27001'
+    ],
+    'Elle surveille et répond ; elle n’approuve pas les politiques et n’audite pas.'
+  ),
+  q(
+    'Quelles sont les quatre étapes de la criminalistique numérique ?',
+    [
+      'Collecter, examiner, analyser, rapporter',
+      'Analyser, préparer, réviser, améliorer',
+      'Comprendre, collecter, archiver, publier'
+    ],
+    'Selon le NIST SP 800-86.'
+  ),
+  q(
+    'Une fois un incident clos, que faut-il faire ?',
+    [
+      'Le mesurer avec des indicateurs et en tirer des actions correctives et préventives',
+      'Supprimer le ticket pour libérer la base',
+      'Attendre le prochain audit pour en parler'
+    ],
+    'La phase « tirer les leçons » nourrit l’amélioration.'
+  ),
+  q(
+    'Quelle affirmation décrit la continuité d’activité, et non la reprise après sinistre ?',
+    [
+      'Elle identifie les dangers qui menacent l’organisation et prévoit une réponse',
+      'Elle traite l’impact direct d’une panne de serveur',
+      'Elle arrête au plus vite les effets du sinistre'
+    ],
+    'La reprise après sinistre traite l’impact immédiat ; la continuité est plus large.'
+  ),
+  q(
+    'Quelle différence entre un événement et un incident de sécurité ?',
+    [
+      'L’incident est un événement qualifié qui peut nuire aux actifs ou aux activités',
+      'L’événement est toujours plus grave que l’incident',
+      'Il n’y a aucune différence dans ISO/IEC 27035'
+    ],
+    'L’événement signale une violation possible ; l’incident, une compromission probable.'
+  ),
+  q(
+    'L’équipe de réponse constate que l’incident n’est pas maîtrisé. Que doit-elle faire ?',
+    [
+      'Faire remonter l’incident à l’équipe de gestion de crise',
+      'Le clore pour éviter la panique',
+      'Attendre que l’attaquant arrête de lui-même'
+    ],
+    'Si l’incident est maîtrisé : confinement, éradication et reprise ; sinon : crise.'
+  ),
+  ord(
+    'Remets dans l’ordre les phases de gestion des incidents',
+    ['Planifier et préparer', 'Détecter et déclarer', 'Apprécier et décider', 'Répondre', 'Tirer les leçons'],
+    'Les cinq phases d’ISO/IEC 27035-1.'
+  )
+]);
+
+// ─── src/10-cours/28e_pecb_j4.js ───
+/**
+ * Repères de la formation PECB Lead Implementer : jour 4 (sections 22 à 28)
+ */
+
+// ---------- Section 22 : surveillance, mesurage, analyse, évaluation ----------
+PC(
+  'mesure',
+  `
+# Repères de la formation : mesurer la performance
+- Bonne pratique : partir d'un **besoin d'information**, c'est-à-dire une question de haut niveau sur la sécurité à laquelle la mesure doit répondre. Mesurer trop d'attributs, ou les mauvais, coûte cher et masque l'essentiel.
+- **Surveillance** : observer pour connaître un état. **Mesurage** : déterminer une **valeur**. **Analyse** : comprendre les résultats. **Évaluation** : comparer aux objectifs.
+- Deux familles : mesures de **performance** (résultats prévus : effectifs, jalons, degré d'application des mesures) et mesures d'**efficacité** (effet sur les objectifs de sécurité).
+- Démarche : objectif de mesure → attribut → indicateur → évaluation. Exemple : objectif « tout le monde connaît les risques majeurs », attribut « salarié présent à la sensibilisation », indicateur « % de salariés présents ».
+- Ce qu'on peut mesurer pour une mesure de sécurité : combien elle réduit la probabilité, combien elle réduit les conséquences, combien d'événements elle supporte avant de céder, en combien de temps elle détecte.
+- **ISO/IEC 27004** : lignes directrices pour 9.1 (quoi et quand mesurer, comment analyser) ; non certifiable.
+- Restitution : tableaux de bord **opérationnels ou tactiques** (temps réel, efficacité d'une mesure), **stratégiques** (indicateurs de haut niveau et prévisions pour les décideurs), rapports, jauges. Le tableau de bord est la forme ; les indicateurs sont le contenu.
+`
+);
+PQ(22, 'Surveillance, mesurage, analyse et évaluation', 'mesure', [
+  vf(
+    'Avant de choisir des indicateurs, il est recommandé de définir le besoin d’information auquel ils répondront.',
+    true,
+    'On mesure pour répondre à une question de haut niveau sur la sécurité et l’efficacité du SMSI.'
+  ),
+  q(
+    'Que désigne le mesurage ?',
+    [
+      'Déterminer une valeur',
+      'Observer un système pour connaître son état',
+      'Examiner un système pour mieux le comprendre'
+    ],
+    'Observer = surveillance ; comprendre = analyse.'
+  ),
+  q(
+    'Quelle affirmation sur ISO/IEC 27004 est juste ?',
+    [
+      'Elle aide à évaluer la performance du SMSI',
+      'Elle permet d’obtenir une certification',
+      'Elle ne dit rien de ce qu’il faut mesurer'
+    ],
+    'Elle accompagne l’article 9.1 et précise quoi mesurer et quand.'
+  ),
+  q(
+    'Sur quoi se concentre un tableau de bord stratégique ?',
+    [
+      'Sur des indicateurs de haut niveau et des prévisions pour les décideurs',
+      'Sur le détail des tâches quotidiennes',
+      'Sur l’évaluation individuelle des salariés'
+    ],
+    'Les tableaux opérationnels suivent les activités en temps réel.'
+  ),
+  q(
+    'Le « % de mesures de la DdA déployées » est une mesure…',
+    ['de performance', 'd’efficacité', 'de conformité légale'],
+    'Elle suit le degré d’application ; l’efficacité regarde l’effet obtenu sur les objectifs.'
+  ),
+  q(
+    'La « baisse du nombre d’incidents liés à l’hameçonnage » mesure plutôt…',
+    ['l’efficacité', 'la performance', 'la conformité documentaire'],
+    'On regarde si l’action a l’effet attendu sur l’objectif de sécurité.'
+  ),
+  ord(
+    'Remets dans l’ordre la démarche de mesure',
+    [
+      'Fixer l’objectif de mesure',
+      'Choisir l’attribut à mesurer',
+      'Définir l’indicateur',
+      'Évaluer l’atteinte de l’objectif'
+    ],
+    'Exemple : sensibilisation → présence → % de présents → comparaison à la cible.'
+  ),
+  vf(
+    'Un tableau de bord et un indicateur désignent la même chose.',
+    false,
+    'Le tableau de bord présente l’information ; les indicateurs en sont le contenu.'
+  )
+]);
+
+// ---------- Section 23 : audit interne ----------
+PC(
+  'audit',
+  `
+# Repères de la formation : l'audit interne
+- Un **audit** est une évaluation fondée sur des **preuves** ; ses résultats vont à la **direction**, qui décide des actions.
+|Type|Qui|But|
+|1re partie (interne)|l'organisation elle-même ou pour son compte|revue de direction, besoins internes|
+|2e partie (externe)|une partie intéressée, par exemple un client|vérifier un fournisseur, **pas de certification**|
+|3e partie (externe)|organisme indépendant|**certification**|
+- L'audit interne est **indépendant, objectif et consultatif** : il aide à améliorer. Ses objectifs sont approuvés par la direction. Il évalue : objectifs de sécurité, gouvernance, gestion des risques, efficacité des processus et mesures, cycle de vie du SMSI, revue du mesurage, amélioration continue, coordination avec les audits externes.
+- **ISO 19011** : lignes directrices pour gérer un programme d'audit, réaliser des audits et évaluer la compétence des auditeurs. **Programme** (ensemble d'audits sur une période, géré en PDCA) ≠ **plan d'audit** (un audit précis).
+- La personne qui **gère le programme** : en fixe l'étendue, détermine ses **risques et opportunités** après avoir fixé ses objectifs, constitue les équipes, définit les processus, **détermine les ressources**, tient les enregistrements, surveille et améliore le programme, le fait approuver.
+- L'**auditeur interne** planifie et réalise les activités d'audit. Pour rester impartial, il n'a pas de rôle opérationnel dans ce qu'il audite (en général un an d'écart). Petite structure : on peut externaliser l'audit interne. Une **charte d'audit** est approuvée par la direction.
+- **Preuves** (vérifiables) → **constatations** (preuves comparées aux critères : conformité, non-conformité, opportunité) → **conclusions** (après prise en compte des objectifs et de toutes les constatations).
+- **Non-conformité** : non-satisfaction d'une exigence. On ne corrige pas tout en même temps : la direction priorise et l'auditeur vérifie que les délais sont réalistes. Un plan d'action par non-conformité : description, causes, actions à court et long terme, responsables.
+`
+);
+PQ(23, 'Audit interne', 'audit', [
+  q(
+    'Que fournit ISO 19011 ?',
+    [
+      'Des lignes directrices pour gérer un programme d’audit et réaliser des audits de systèmes de management',
+      'Des exigences pour les organismes de certification',
+      'Uniquement les compétences des auditeurs SMSI'
+    ],
+    'Les exigences des organismes de certification sont dans ISO/IEC 17021-1 et 27006.'
+  ),
+  q(
+    'Qui décide des actions à mener après la communication des résultats d’audit ?',
+    ['La direction générale', 'L’équipe d’audit', 'Un consultant externe'],
+    'L’audit constate ; la direction décide.'
+  ),
+  vf(
+    'Les audits internes sont aussi appelés audits de seconde partie.',
+    false,
+    'Interne = première partie. La seconde partie est un audit externe mené par une partie intéressée, comme un client.'
+  ),
+  q(
+    'Quelle affirmation sur l’audit interne est fausse ?',
+    [
+      'Il n’a aucun rôle de conseil dans l’organisation',
+      'Il examine l’efficacité et l’efficience du SMSI',
+      'Il est indépendant des activités auditées'
+    ],
+    'L’audit interne a un rôle consultatif : il aide à améliorer le SMSI.'
+  ),
+  q(
+    'Quelle tâche revient à l’auditeur interne, et non au responsable du programme d’audit ?',
+    [
+      'Planifier les activités de l’audit',
+      'Définir l’étendue du programme d’audit',
+      'Allouer les ressources du programme'
+    ],
+    'L’étendue et les ressources relèvent de la gestion du programme.'
+  ),
+  q(
+    'Quelle est la définition d’une non-conformité ?',
+    [
+      'La non-satisfaction d’une exigence',
+      'Une coupure de service pour maintenance',
+      'Un défaut de communication interne'
+    ],
+    'Définition d’ISO 9000.'
+  ),
+  vf(
+    'L’organisation doit corriger toutes ses non-conformités en même temps.',
+    false,
+    'Chaque correction demande du temps et des ressources : la direction priorise, l’auditeur s’assure que les délais sont réalistes.'
+  ),
+  q(
+    'Un client vient auditer la sécurité de son sous-traitant avant de renouveler le contrat. De quel audit s’agit-il ?',
+    ['Un audit de seconde partie', 'Un audit de première partie', 'Un audit de tierce partie'],
+    'Il est mené par une partie intéressée et ne mène pas à une certification.'
+  ),
+  ord(
+    'Remets dans l’ordre le raisonnement de l’auditeur',
+    [
+      'Recueillir les preuves d’audit',
+      'Les comparer aux critères pour rédiger les constatations',
+      'Tenir compte des objectifs pour formuler les conclusions'
+    ],
+    'Preuves → constatations → conclusions (ISO 19011).'
+  ),
+  q(
+    'Le RSSI qui a rédigé les procédures d’accès peut-il les auditer lui-même ?',
+    [
+      'Non : un auditeur interne ne doit pas auditer son propre travail',
+      'Oui, c’est lui qui les connaît le mieux',
+      'Oui, si l’audit est annoncé à l’avance'
+    ],
+    'L’indépendance et l’impartialité sont au cœur de l’audit interne.'
+  )
+]);
+
+// ---------- Section 24 : revue de direction ----------
+PC(
+  'audit',
+  `
+# Repères de la formation : la revue de direction
+- But : s'assurer que le SMSI reste **pertinent** (aligné sur les objectifs), **adéquat** et **efficace**. La direction en est responsable en dernier ressort ; elle a lieu à **intervalles planifiés** (au moins une fois par an conseillé).
+- Éléments d'entrée préparés à l'avance : état des actions précédentes, changements d'enjeux internes et externes, besoins des parties intéressées, retours sur la performance (non-conformités, mesures, audits, objectifs), retours des parties intéressées, résultats de l'appréciation et du plan de traitement des risques, opportunités d'amélioration. La performance individuelle des salariés n'en fait **pas** partie.
+- Éléments de sortie : décisions sur les **opportunités d'amélioration** et les **modifications du SMSI** (politique, objectifs, critères de risque, ressources et budget, plan de traitement, DdA, surveillance).
+- On conserve des preuves : décisions, responsables et échéances, date et lieu, participants, critères utilisés.
+`
+);
+PQ(24, 'Revue de direction', 'audit', [
+  vf(
+    'Une organisation qui vise la conformité à ISO/IEC 27001 doit tenir des revues de direction à intervalles planifiés.',
+    true,
+    'Article 9.3, avec des informations documentées sur les résultats.'
+  ),
+  q(
+    'Lequel de ces éléments n’a PAS à figurer dans la revue de direction ?',
+    [
+      'L’évaluation individuelle de chaque salarié',
+      'Les retours des parties intéressées',
+      'Les retours sur la performance de la sécurité'
+    ],
+    'La revue porte sur le SMSI, pas sur la performance individuelle.'
+  ),
+  q(
+    'Quels résultats doivent sortir de la revue de direction ?',
+    [
+      'Des décisions sur les opportunités d’amélioration et sur les modifications du SMSI',
+      'La liste des salariés à former en priorité',
+      'Le certificat de conformité signé par la direction'
+    ],
+    'Article 9.3.3.'
+  ),
+  q(
+    'Quelles informations convient-il de documenter lors d’une revue de direction ?',
+    [
+      'Les résultats de la surveillance et de l’appréciation des risques examinés, et les décisions prises',
+      'Uniquement la liste des présents',
+      'Uniquement le budget de l’année suivante'
+    ],
+    'Décisions, actions, responsables, échéances, participants, éléments examinés.'
+  ),
+  q(
+    'Quels trois critères la revue de direction vérifie-t-elle pour le SMSI ?',
+    [
+      'Pertinence, adéquation, efficacité',
+      'Rapidité, coût, conformité',
+      'Confidentialité, intégrité, disponibilité'
+    ],
+    'Le SMSI doit rester aligné, bien conçu et produire les résultats attendus.'
+  ),
+  q(
+    'Une revue de direction se limite à une présentation sans décision. Quel est le problème ?',
+    [
+      'Elle ne produit pas les décisions exigées sur l’amélioration et les changements',
+      'Elle aurait dû durer plus longtemps',
+      'Elle aurait dû être menée par l’auditeur externe'
+    ],
+    'Sans décision, la revue n’atteint pas son but.'
+  )
+]);
+
+// ---------- Section 25 : traitement des non-conformités ----------
+PC(
+  'amelio',
+  `
+# Repères de la formation : traiter les non-conformités
+- Types : exigence de 27001 non satisfaite ; règle du SMSI non appliquée ; exigence légale ou contractuelle non respectée. On les repère par les audits, les incidents, les **plaintes de clients**, les alertes, les mesures hors critères, les objectifs manqués.
+|Terme|Ce qu'il fait|
+|Correction|élimine la non-conformité constatée|
+|Action corrective|élimine la **cause** d'une non-conformité pour éviter qu'elle **se reproduise**|
+|Action préventive|élimine la cause d'une non-conformité **potentielle**|
+- **Efficacité** : niveau de réalisation des activités planifiées et d'obtention des résultats. **Efficience** : rapport entre le résultat et les ressources utilisées.
+- Processus d'action corrective : 1. identifier et documenter ; 2. **analyser les causes profondes** ; 3. évaluer les options ; 4. choisir les solutions ; 5. mettre en œuvre ; 6. **suivre et vérifier l'efficacité** (c'est à l'organisation de le faire). L'« analyse de situation » regroupe causes, options et choix.
+- Outils : diagramme d'**Ishikawa** (arête de poisson), méthode **8D** (équipe, description avec le 5W2H, confinement provisoire, causes profondes, choix des actions permanentes, mise en œuvre, prévention de la récidive, félicitations).
+- **Un plan d'action par non-conformité**, avec un **délai** réaliste et des résultats vérifiables. La direction peut accepter le risque plutôt que d'agir, en le justifiant par écrit.
+- Audit de certification : les plans d'action sont attendus dans le délai fixé (souvent **10 à 60 jours**) ; sinon l'organisme ne recommande pas la certification.
+`
+);
+PQ(25, 'Traitement des non-conformités', 'amelio', [
+  q(
+    'Comment appelle-t-on l’action qui élimine la cause d’une non-conformité pour éviter qu’elle se reproduise ?',
+    ['Une action corrective', 'Une correction', 'Une action préventive'],
+    'La correction traite le symptôme ; l’action préventive vise une non-conformité potentielle.'
+  ),
+  q(
+    'Selon ISO/IEC 27001, qui vérifie l’efficacité des actions correctives ?',
+    ['L’organisation', 'L’auditeur interne seul', 'Le chef de projet seul'],
+    'Article 10.2 : l’organisation examine l’efficacité de toute action corrective.'
+  ),
+  q(
+    'Que doit contenir un plan d’action ?',
+    ['Un délai de mise en œuvre', 'Le coût exact de chaque action', 'Les preuves de la non-conformité'],
+    'Il corrige la non-conformité, a un calendrier et produit des résultats vérifiables.'
+  ),
+  vf(
+    'Il vaut mieux regrouper toutes les non-conformités dans un seul plan d’action global.',
+    false,
+    'On attend un plan d’action pour chaque non-conformité.'
+  ),
+  q(
+    'L’organisme audité n’a pas envoyé ses plans d’action dans le délai fixé. Conséquence ?',
+    [
+      'Il ne sera pas recommandé pour la certification',
+      'L’auditeur ajoute une non-conformité majeure',
+      'Il obtient automatiquement un délai supplémentaire'
+    ],
+    'Les organismes fixent souvent un délai de 10 à 60 jours.'
+  ),
+  q(
+    'Que comprend l’analyse de situation dans le processus d’action corrective ?',
+    [
+      'L’évaluation des options et le choix des solutions',
+      'L’identification et la documentation de la non-conformité',
+      'Le suivi de l’efficacité des actions'
+    ],
+    'On y analyse aussi les causes profondes.'
+  ),
+  q(
+    'Quel outil classe visuellement les causes possibles d’un problème par familles ?',
+    ['Le diagramme d’Ishikawa', 'Le graphique radar', 'La matrice pouvoir / intérêt'],
+    'Aussi appelé diagramme en arête de poisson ou causes-effets.'
+  ),
+  q(
+    'Après une non-conformité, l’entreprise analyse d’abord les causes profondes, puis choisit ses actions correctives. Est-ce la bonne démarche ?',
+    [
+      'Oui, on analyse les causes avant de choisir les actions',
+      'Non, il faut d’abord choisir des solutions puis chercher les causes',
+      'Non, il faut corriger sans analyser'
+    ],
+    'Choisir une action sans connaître la cause revient à traiter le symptôme.'
+  ),
+  ord(
+    'Remets dans l’ordre le processus d’action corrective',
+    [
+      'Identifier et documenter la non-conformité',
+      'Analyser les causes profondes',
+      'Évaluer les options',
+      'Choisir les solutions',
+      'Mettre en œuvre',
+      'Suivre et vérifier l’efficacité'
+    ],
+    'Six étapes, de la constatation à la vérification.'
+  ),
+  tri(
+    'Correction, action corrective ou action préventive ?',
+    {
+      Correction: ['Désactiver le compte oublié d’un ancien salarié'],
+      'Action corrective': ['Relier le départ RH à la désactivation automatique des comptes'],
+      'Action préventive': ['Vérifier les autres sorties de personnel avant tout constat']
+    },
+    'Corriger le cas, supprimer la cause, prévenir la récurrence ailleurs.'
+  )
+]);
+
+// ---------- Section 26 : amélioration continue ----------
+PC(
+  'amelio',
+  `
+# Repères de la formation : améliorer en continu
+- Le SMSI rend l'organisation **proactive** plutôt que réactive. La direction peut fixer des objectifs d'amélioration (efficacité, coûts, maturité).
+- On apprécie régulièrement : la **pertinence** (enjeux, exigences, objectifs et risques sont-ils bien traités ?), l'**adéquation** (processus et mesures **compatibles** avec les objectifs, activités et processus de l'organisation ?), l'**efficacité** (résultats atteints, risques maîtrisés, non-conformités gérées ?).
+- Facteurs de changement à surveiller : changements **organisationnels**, **technologiques**, externes et internes au SMSI.
+- Fréquence de revue selon la **nature, la taille, la complexité, le profil de risque** et l'environnement ; au moins une fois par an, plus souvent au démarrage, en cas de changement technologique majeur ou d'évolution rapide de l'activité.
+- On revoit les processus **régulièrement**, pas seulement quand une non-conformité apparaît.
+- Communiquer sur la performance (aux salariés chaque mois, rapport annuel aux parties intéressées) ; tenir un **registre des changements** (identifiant, description, priorité, dates, signature).
+- L'amélioration continue renforce aussi la **collaboration** entre équipes.
+`
+);
+PQ(26, 'Amélioration continue', 'amelio', [
+  q(
+    'Lequel n’est PAS un facteur de changement du SMSI à surveiller ?',
+    [
+      'Les avis publiés sur les produits de l’entreprise',
+      'Les changements technologiques',
+      'Les changements organisationnels'
+    ],
+    'On surveille les changements organisationnels, technologiques, externes et internes au SMSI.'
+  ),
+  q(
+    'De quoi dépend la fréquence de revue du SMSI ?',
+    [
+      'De la nature, de la taille, de la complexité, du profil de risque et de l’environnement de l’organisation',
+      'Du nombre de salariés et du chiffre d’affaires uniquement',
+      'De la satisfaction des salariés'
+    ],
+    'Au moins une fois par an est une bonne pratique.'
+  ),
+  vf(
+    'L’amélioration continue n’a aucun effet sur la collaboration entre les équipes.',
+    false,
+    'En poursuivant des objectifs communs, les équipes renforcent leurs liens.'
+  ),
+  q(
+    'Une entreprise ne revoit ses processus que lorsqu’une non-conformité apparaît. Est-ce une bonne pratique ?',
+    [
+      'Non, il faut les évaluer et les mettre à jour régulièrement',
+      'Oui, c’est ce qu’exige la norme',
+      'Non, la norme impose une revue chaque trimestre'
+    ],
+    'Le SMSI évolue avec l’organisation, même sans incident.'
+  ),
+  q(
+    'Les processus du SMSI sont compatibles avec les objectifs et les activités de l’organisation. Quel critère est satisfait ?',
+    ['L’adéquation', 'La pertinence', 'L’efficacité'],
+    'Pertinence : enjeux et risques bien traités. Efficacité : résultats atteints.'
+  ),
+  q(
+    'Que noter dans le registre des changements du SMSI ?',
+    [
+      'Un identifiant, la description, la priorité, les dates et la signature du responsable',
+      'Uniquement le nom de la personne qui a demandé le changement',
+      'Le coût de chaque changement pour le client'
+    ],
+    'Il assure la traçabilité des évolutions.'
+  )
+]);
+
+// ---------- Section 27 : préparer l'audit de certification ----------
+PC(
+  'certif',
+  `
+# Repères de la formation : le parcours de certification
+- **ISO/IEC 17011** : exigences pour les organismes d'**accréditation** (en général un par pays ; en France le COFRAC ; réseaux EA en Europe et IAF au niveau mondial). **ISO/IEC 17021-1** : organismes qui certifient des systèmes de management ; **17024** : certification de personnes ; **17065** : produits ; **27006** : spécificités SMSI.
+- Étapes : choisir l'organisme (réputation, région et langue, références dans le secteur, audit combiné possible, compétence des auditeurs, prix) → **pré-audit** facultatif → **étape 1** → **étape 2** → **suivi** si besoin → certificat.
+|Étape|Contenu|
+|Étape 1|vérifier la **conception** du système et revoir les **informations documentées** ; environ 30 % du temps d'audit ; 2 à 4 semaines avant l'étape 2 ; en partie sur site conseillé|
+|Étape 2|sur site : **mise en œuvre et efficacité** ; conformité, performance, exigences légales, maîtrise opérationnelle, audits internes et revue de direction, responsabilité de la direction|
+|Suivi d'audit|valider les **plans d'action** et les corrections après des non-conformités ; souvent 4 à 12 semaines après, en une journée|
+- L'auditeur émet une **recommandation** : favorable (pas de non-conformité), sous condition de plans d'actions correctives (non-conformités mineures), défavorable (non-conformité majeure). La **décision** revient au **comité de certification** de l'organisme, distinct des auditeurs.
+- Non-conformité majeure non vérifiée dans les **6 mois** suivant le dernier jour de l'étape 2 : l'étape 2 est à refaire.
+- Récuser un auditeur pour une raison valable : comportement non professionnel, conflit d'intérêts réel (a travaillé pour l'audité) ou perçu (a travaillé pour un concurrent important), a déjà audité l'organisme. Avoir audité récemment un concurrent ne suffit pas.
+- Préparer : comprendre la norme, désigner les experts, prévoir les ressources, s'auto-évaluer, préparer le personnel et les documents. L'audité peut exiger que les documents soient consultés sur place.
+- Ensuite : **audits de surveillance** annuels (audits internes et revue, suites des non-conformités, plaintes, efficacité, amélioration, changements, usage de la marque) et **renouvellement** au bout de 3 ans. La marque de certification ne va **jamais** sur un produit ou son emballage.
+`
+);
+PQ(27, 'Préparation à l’audit de certification', 'certif', [
+  q(
+    'À quelle phase du processus de certification l’étape 2 appartient-elle ?',
+    ['À l’audit initial', 'Aux activités préalables à l’audit', 'Aux activités postérieures à l’audit'],
+    'L’audit initial comprend la préparation, l’étape 1 et l’étape 2.'
+  ),
+  q(
+    'Lequel de ces motifs ne suffit PAS pour récuser un auditeur ?',
+    [
+      'Il a audité récemment un concurrent important',
+      'Il a travaillé pour l’entreprise auditée',
+      'Il a travaillé pour l’un des principaux concurrents de l’audité'
+    ],
+    'Auditer des concurrents fait partie du métier ; avoir été employé par l’un d’eux crée un conflit perçu.'
+  ),
+  q(
+    'Quelle est l’activité principale de l’étape 1 ?',
+    [
+      'La revue des informations documentées',
+      'La vérification de l’efficacité du système',
+      'L’évaluation de toutes les exigences sur le terrain'
+    ],
+    'L’efficacité et la conformité sur le terrain sont vérifiées à l’étape 2.'
+  ),
+  vf(
+    'À la fin de l’audit, l’auditeur décide lui-même d’accorder la certification.',
+    false,
+    'Il émet une recommandation ; le comité de certification de l’organisme décide.'
+  ),
+  q(
+    'À quoi sert un audit de suivi ?',
+    [
+      'À valider les plans d’action et les actions correctives de l’audité',
+      'À vérifier la conception du système',
+      'À contrôler la maîtrise opérationnelle de tous les processus'
+    ],
+    'Il intervient souvent après une non-conformité majeure, avant la recommandation.'
+  ),
+  q(
+    'L’auditeur relève deux non-conformités mineures et aucune majeure. Quelle recommandation est la plus probable ?',
+    [
+      'Favorable, sous réserve de plans d’actions correctives acceptés',
+      'Défavorable',
+      'Favorable sans aucune condition'
+    ],
+    'Les plans sont souvent vérifiés au prochain audit de surveillance.'
+  ),
+  q(
+    'Une non-conformité majeure n’a pas pu être vérifiée dans les six mois après l’étape 2. Que se passe-t-il ?',
+    ['L’étape 2 doit être refaite', 'Le certificat est délivré pour un an', 'L’étape 1 suffit à conclure'],
+    'Exigence d’ISO/IEC 17021-1.'
+  ),
+  q(
+    'Où l’entreprise certifiée peut-elle utiliser la marque de certification ?',
+    [
+      'Sur sa documentation commerciale, sans laisser croire qu’un produit est certifié',
+      'Sur l’emballage de ses produits',
+      'Sur les rapports de son laboratoire d’essais'
+    ],
+    'La certification porte sur le système de management, pas sur un produit.'
+  ),
+  q(
+    'Quelle norme fixe les exigences des organismes d’accréditation ?',
+    ['ISO/IEC 17011', 'ISO/IEC 17021-1', 'ISO/IEC 17024'],
+    '17021-1 vise les organismes de certification de systèmes ; 17024, ceux qui certifient des personnes.'
+  ),
+  ord(
+    'Remets dans l’ordre le parcours de certification',
+    [
+      'Choisir l’organisme de certification',
+      'Pré-audit (facultatif)',
+      'Étape 1',
+      'Étape 2',
+      'Suivi d’audit si nécessaire',
+      'Décision et certificat'
+    ],
+    'Puis audits de surveillance annuels et renouvellement à 3 ans.'
+  )
+]);
+
+// ---------- Section 28 : la certification PECB et l'examen ----------
+PC(
+  'certif',
+  `
+# Repères de la formation : l'examen et la certification PECB
+- Niveaux : **Provisional Implementer**, **Implementer**, **Lead Implementer** (mettre en œuvre un SMSI **et** diriger une équipe), **Senior Lead Implementer**.
+- L'**attestation de formation** prouve seulement la participation : ce n'est pas un certificat.
+- Examen à **livre ouvert** : norme papier, support de formation, notes personnelles, dictionnaire papier. Questions **indépendantes** ou **basées sur un scénario**, chacune avec **trois options** et une seule bonne réponse. Correcteurs anonymes ; le formateur ne corrige pas.
+- Après la réussite : **un an** pour déposer le dossier (CV, expérience de projet en heures, au moins **deux références** qui confirment l'expérience). Les diplômes ne remplacent pas l'expérience.
+- Certification valable **3 ans**, avec des frais annuels de maintien (pas la première année) et des crédits de formation continue.
+`
+);
+PQ(28, 'Examen et certification PECB', 'certif', [
+  q(
+    'Que reconnaît la certification Lead Implementer, par rapport à Implementer ?',
+    [
+      'La capacité à mettre en œuvre un SMSI et à diriger une équipe',
+      'La capacité à auditer un SMSI pour un organisme de certification',
+      'La simple participation à la formation'
+    ],
+    'Auditer relève du parcours Lead Auditor.'
+  ),
+  vf(
+    'L’attestation de fin de formation vaut certification.',
+    false,
+    'Il faut réussir l’examen, déposer une demande et la voir approuvée.'
+  ),
+  q(
+    'Quels documents sont autorisés pendant l’examen à livre ouvert ?',
+    [
+      'La norme papier, le support de formation, ses notes et un dictionnaire papier',
+      'Uniquement la norme',
+      'Aucun document'
+    ],
+    'Prépare tes onglets et tes notes : le temps passe vite.'
+  ),
+  q(
+    'Comment sont construites les questions de l’examen ?',
+    [
+      'Une question et trois options, dont une seule bonne',
+      'Une question et cinq options, plusieurs bonnes possibles',
+      'Uniquement des questions ouvertes à rédiger'
+    ],
+    'Questions indépendantes ou rattachées à un scénario.'
+  ),
+  q(
+    'Après avoir réussi l’examen, de combien de temps dispose-t-on pour demander la certification ?',
+    ['Un an', 'Trois mois', 'Trois ans'],
+    'Le dossier comprend l’expérience et au moins deux références.'
+  ),
+  q(
+    'Pendant combien de temps une certification PECB est-elle valable ?',
+    ['Trois ans', 'Un an', 'Cinq ans'],
+    'Avec des frais annuels de maintien et de la formation continue.'
+  )
+]);
+
 // ─── src/10-cours/29_derive.js ───
 /**
  * Exercices dérivés du vocabulaire
@@ -15255,7 +17631,7 @@ const MOD_DOM = {
   certif: 7
 };
 function examIntro() {
-  app.innerHTML = `<div class="wrap player"><button class="back" id="bk">${ic('back')} Accueil</button><div class="card" style="--c:#1d2b4f"><div class="kind">${ic('exam')} Examen blanc</div><h2 style="font-size:36px;margin:8px 0">80 questions, 3 heures</h2><p>Comme l'examen PECB : des QCM à 3 choix répartis sur les 7 domaines (15, 12, 18, 14, 10, 6 et 5 questions), dont deux études de cas de 5 questions. Réussite à 70 %. Correction après chaque réponse, puis ton détail par domaine.</p><p style="font-weight:700">Pas le temps aujourd'hui ? Lance la version courte : 20 questions en 45 minutes, même répartition.</p>${
+  app.innerHTML = `<div class="wrap player"><button class="back" id="bk">${ic('back')} Accueil</button><div class="card" style="--c:#1d2b4f"><div class="kind">${ic('exam')} Examen blanc</div><h2 style="font-size:36px;margin:8px 0">80 questions, 3 heures</h2><p>Comme l'examen PECB, à livre ouvert (garde ta norme et tes notes sous la main) : des QCM à 3 choix répartis sur les 7 domaines (15, 12, 18, 14, 10, 6 et 5 questions), dont deux études de cas de 5 questions. Réussite à 70 %. Correction après chaque réponse, puis ton détail par domaine.</p><p style="font-weight:700">Pas le temps aujourd'hui ? Lance la version courte : 20 questions en 45 minutes, même répartition.</p>${
     S.exams.length
       ? `<p style="font-weight:800">Tes derniers examens : ${S.exams
           .slice(-5)
@@ -15425,6 +17801,429 @@ function symView(back = home, themes) {
   };
   draw();
 }
+
+// ─── src/30-application/30ia_scenarios_pecb.js ───
+/**
+ * Études de cas « façon examen » sur les notions de la formation (scénarios rédigés pour l'application)
+ *
+ * Même format que EXSC (30j_scenarios.js) : [domaine, question, [bonne réponse, leurre, leurre], explication].
+ * Ces scénarios entrent dans l'examen blanc et dans l'atelier « Quiz par section ».
+ */
+
+const EXSC_PECB = [
+  {
+    n: 'Polyglotte, agence de traduction',
+    c: 'Polyglotte (90 salariés, Bordeaux) traduit des contrats et des dossiers médicaux pour des clients européens. Pour rassurer ses clients et respecter le RGPD, la direction lance un SMSI. L’équipe projet réunit l’informatique, le juridique, la qualité et le service client. Elle retient comme périmètre les équipes et outils que les traducteurs considèrent eux-mêmes comme « la production », puis s’appuie sur les plannings et les applications de bureautique pour préciser les limites. Elle fait le point sur les forces et faiblesses internes et sur les opportunités et menaces du marché. Les entretiens révèlent un logiciel de traduction à l’ergonomie confuse, à l’origine de nombreuses erreurs de saisie, et des traducteurs freelances jamais sensibilisés à la sécurité.',
+    qs: [
+      [
+        3,
+        'En reprenant les limites que les traducteurs utilisent eux-mêmes, quelle approche l’équipe applique-t-elle ?',
+        ['L’approche réaliste', 'L’approche commune', 'L’approche ad hoc'],
+        'L’approche commune laisserait le responsable du programme choisir la limite selon ses objectifs d’analyse.'
+      ],
+      [
+        3,
+        'En s’appuyant sur les plannings et les applications de bureautique, quelle méthode pratique utilise-t-elle ?',
+        ['Les limites temporelles', 'Les limites géographiques', 'Les limites physiques'],
+        'Les limites temporelles reposent sur la gestion du temps et les applications de bureau ; les géographiques sur le site.'
+      ],
+      [
+        1,
+        'Dans ce scénario, quel élément est une menace pour la sécurité de l’information ?',
+        [
+          'Les erreurs de saisie des traducteurs',
+          'L’ergonomie confuse du logiciel',
+          'L’usage quotidien du logiciel'
+        ],
+        'L’ergonomie confuse est la vulnérabilité ; l’erreur de saisie est la menace qui l’exploite.'
+      ],
+      [
+        3,
+        'Quel outil l’équipe a-t-elle utilisé pour analyser le contexte ?',
+        ['L’analyse SWOT', 'L’analyse PEST', 'Les cinq forces de Porter'],
+        'Forces et faiblesses internes, opportunités et menaces externes.'
+      ],
+      [
+        1,
+        'Que révèle l’absence de sensibilisation des freelances ?',
+        [
+          'Une vulnérabilité dans les pratiques liées au personnel',
+          'Une menace venant des concurrents',
+          'Un risque résiduel déjà accepté'
+        ],
+        'C’est une faiblesse qu’une menace, comme l’hameçonnage, peut exploiter.'
+      ]
+    ]
+  },
+  {
+    n: 'Datavéo, bureau d’études statistiques',
+    c: 'Datavéo (220 salariés, Nantes) produit des études et des tableaux de bord pour des enseignes de distribution. La direction veut un SMSI pour répondre aux exigences de ses clients. Elle nomme Inès, la RSSI, cheffe de projet et compose l’équipe uniquement d’experts en cybersécurité. Inès dresse la liste des ressources : personnes, finances, installations, systèmes TIC, information ; elle ne retient ni les partenaires ni les fournisseurs. L’équipe décrit d’abord les processus et mesures en place, fixe ensuite une cible pour chaque mesure, puis mesure les écarts avec la norme. Inès rédige la politique de sécurité : elle en liste les composantes, écrit les sections et vérifie le format. Pour les risques, l’équipe utilise une échelle faible, moyen, élevé et justifie chaque note dans une note explicative.',
+    qs: [
+      [
+        3,
+        'Composer l’équipe uniquement d’experts en cybersécurité est-il une bonne pratique ?',
+        [
+          'Non : leur expertise est utile, mais l’équipe doit être pluridisciplinaire',
+          'Oui : les profils non techniques ralentiraient les décisions',
+          'Oui : la norme l’exige pour garantir la qualité'
+        ],
+        'Les métiers, les RH ou le juridique apportent une vision que les experts techniques n’ont pas.'
+      ],
+      [
+        3,
+        'La liste des ressources établie par Inès est-elle complète ?',
+        [
+          'Non : les partenaires et les fournisseurs font aussi partie des ressources à prévoir',
+          'Oui : les fournisseurs relèvent uniquement des achats',
+          'Non : il manque seulement le budget publicitaire'
+        ],
+        'Les ressources d’un SMSI incluent aussi partenaires, fournisseurs et transports.'
+      ],
+      [
+        3,
+        'L’équipe a-t-elle mené l’analyse des écarts dans le bon ordre ?',
+        [
+          'Oui : état actuel, puis cible, puis écarts avec la norme',
+          'Non : il fallait fixer les cibles avant de regarder l’existant',
+          'Non : une analyse des écarts n’est pas utile dans un SMSI'
+        ],
+        'C’est la démarche systématique présentée en formation.'
+      ],
+      [
+        3,
+        'Quelle étape de rédaction de la politique Inès a-t-elle oubliée ?',
+        [
+          'La validation auprès des parties intéressées',
+          'L’ajout des références des produits de sécurité',
+          'La signature par l’organisme de certification'
+        ],
+        'Les retours des parties intéressées assurent compréhension et adhésion.'
+      ],
+      [
+        3,
+        'Quelle technique d’analyse des risques l’équipe utilise-t-elle ?',
+        ['Qualitative', 'Quantitative', 'Semi-quantitative'],
+        'Des niveaux descriptifs, rendus reproductibles par des notes explicatives.'
+      ]
+    ]
+  },
+  {
+    n: 'Hélio Énergies, installateur solaire',
+    c: 'Hélio Énergies (400 salariés, présente en France, en Espagne et au Maroc) installe des centrales solaires. Après l’appréciation des risques, l’équipe SMSI limite les accès au strict besoin de chaque poste et ajoute l’authentification multifacteur sur les comptes à privilèges. La direction sépare les tâches incompatibles, comme la création d’un fournisseur et la validation de ses paiements. L’équipe prépare la façon de garder la sécurité au bon niveau pendant une catastrophe naturelle ou une cyberattaque. Elle rédige une politique thématique de sauvegarde et programme des copies chaque nuit. Faute d’analyse des coûts, certains chantiers manquent de moyens : la gestion des clés de chiffrement reste floue et aucune restauration n’a jamais été testée.',
+    qs: [
+      [
+        2,
+        'Prévoir le maintien de la sécurité pendant une catastrophe correspond à quelle catégorie de mesure ?',
+        ['Organisationnelle', 'Physique', 'Technologique'],
+        'C’est la mesure 5.29, dans le thème organisationnel.'
+      ],
+      [
+        2,
+        'Hélio pourra-t-elle garantir la récupération de ses données après un sinistre ?',
+        [
+          'Non : la mesure 8.13 exige aussi de tester les sauvegardes',
+          'Oui : des copies quotidiennes suffisent',
+          'Non : il lui manque seulement une politique de sauvegarde'
+        ],
+        'Une sauvegarde jamais restaurée n’apporte aucune garantie.'
+      ],
+      [
+        2,
+        'Quelle mesure la séparation entre création d’un fournisseur et validation de ses paiements illustre-t-elle ?',
+        [
+          '5.3 Séparation des tâches',
+          '5.2 Fonctions et responsabilités',
+          '5.4 Responsabilités de la direction'
+        ],
+        'Elle réduit fraude, erreur et contournement des contrôles.'
+      ],
+      [
+        2,
+        'Qu’a fait l’équipe pour rendre ses données récupérables ?',
+        [
+          'Elle a rédigé une politique de sauvegarde et programmé des copies régulières',
+          'Elle a seulement acheté un second serveur',
+          'Elle a seulement chiffré les postes de travail'
+        ],
+        'La politique et les copies sont là ; il manque les tests de restauration.'
+      ],
+      [
+        4,
+        'En négligeant l’analyse des coûts, quelle activité l’équipe a-t-elle mal menée ?',
+        [
+          'La préparation de la mise en œuvre des mesures',
+          'La conception de l’architecture de sécurité',
+          'L’évaluation de l’efficacité des mesures'
+        ],
+        'L’analyse des coûts fait partie de la préparation, avec les ressources et le calendrier.'
+      ]
+    ]
+  },
+  {
+    n: 'Talento, cabinet de recrutement',
+    c: 'Talento (60 salariés, Lille) gère des CV, des pièces d’identité et parfois des données bancaires de candidats. Son SMSI est en place et la direction lance un premier audit interne. Elle confie à Hugo la gestion du programme d’audit, y compris la détermination de ses ressources. Hugo fixe les objectifs du programme mais ne cherche pas ses risques et opportunités, estimant que l’entreprise évolue peu. Il prévoit de revoir les politiques et procédures, l’efficacité opérationnelle, l’usage des ressources et le respect des lois. Il évalue les preuves au regard des critères, rédige les constatations, puis formule les conclusions en tenant compte des objectifs. Talento analyse ensuite les causes profondes des non-conformités avant de choisir ses actions correctives.',
+    qs: [
+      [
+        5,
+        'Confier à Hugo la détermination des ressources du programme d’audit est-il conforme aux bonnes pratiques ?',
+        [
+          'Oui : la personne qui gère le programme détermine ses ressources',
+          'Non : c’est le rôle exclusif du service financier',
+          'Non : seule la direction peut le faire'
+        ],
+        'ISO 19011 : le responsable du programme établit, planifie, coordonne et dote le programme.'
+      ],
+      [
+        5,
+        'Hugo a-t-il raison de ne pas étudier les risques et opportunités du programme ?',
+        [
+          'Non : une fois les objectifs fixés, il faut déterminer et évaluer ces risques et opportunités',
+          'Oui : c’est inutile dans un environnement stable',
+          'Non : c’est l’auditeur de certification qui doit le faire'
+        ],
+        'Même dans un contexte stable, le programme a ses propres risques (compétences, disponibilité, délais…).'
+      ],
+      [
+        5,
+        'Laquelle de ces activités fait partie de ce qu’un auditeur interne doit planifier ?',
+        [
+          'L’examen de l’affectation et de l’usage des ressources',
+          'L’enquête sur chaque réclamation client',
+          'L’audit de toute la chaîne logistique'
+        ],
+        'Il planifie la revue des politiques, l’efficacité opérationnelle, l’usage des ressources et la conformité.'
+      ],
+      [
+        6,
+        'Analyser les causes profondes avant de choisir les actions correctives est-il la bonne démarche ?',
+        [
+          'Oui : on choisit les actions une fois les causes connues',
+          'Non : on choisit d’abord les solutions',
+          'Non : il faut corriger sans analyse'
+        ],
+        'Sans cause identifiée, l’action ne fait que traiter le symptôme.'
+      ],
+      [
+        5,
+        'Hugo a-t-il formulé ses conclusions correctement ?',
+        [
+          'Oui : il a tenu compte des objectifs de l’audit et de toutes les constatations',
+          'Non : il devait les faire valider par le chef de projet SMSI',
+          'Non : seule la direction peut rédiger des conclusions d’audit'
+        ],
+        'Preuves → constatations → conclusions, selon ISO 19011.'
+      ]
+    ]
+  },
+  {
+    n: 'Clinéa, réseau de laboratoires d’analyses',
+    c: 'Clinéa (12 laboratoires) reçoit un samedi une alerte de son outil de supervision : des connexions inhabituelles sur le serveur des résultats. Le technicien d’astreinte ouvre un ticket. Le coordonnateur des incidents analyse l’alerte, la corrèle avec d’autres journaux et conclut qu’il s’agit bien d’un incident. L’équipe de réponse enquête, isole le serveur et supprime le logiciel malveillant, puis remet le service en route à partir de sauvegardes saines. Un prestataire spécialisé collecte et analyse les traces pour une éventuelle plainte. Trois semaines plus tard, l’équipe se réunit pour tirer les enseignements de l’incident.',
+    qs: [
+      [
+        4,
+        'Quand le coordonnateur conclut que l’alerte est un vrai incident, dans quelle phase est-on ?',
+        ['Apprécier et décider', 'Détecter et déclarer', 'Répondre'],
+        'On y décide s’il s’agit d’un incident ou d’une fausse alerte.'
+      ],
+      [
+        4,
+        'Isoler le serveur puis supprimer le logiciel malveillant correspond à…',
+        [
+          'Le confinement puis l’éradication',
+          'L’appréciation puis la décision',
+          'La préparation puis la détection'
+        ],
+        'Dans la phase « répondre », quand l’incident est maîtrisé : confinement, éradication, reprise.'
+      ],
+      [
+        4,
+        'Faire appel à un prestataire pour collecter et analyser les traces est-il acceptable pour la mesure 5.28 ?',
+        [
+          'Oui : on peut développer cette compétence en interne ou la confier à des experts externes',
+          'Non : la collecte de preuves doit toujours être interne',
+          'Non : la criminalistique est interdite en dehors de la police'
+        ],
+        'L’important est une procédure définie, des personnes compétentes et des outils adaptés.'
+      ],
+      [
+        4,
+        'Que se serait-il passé si l’équipe de réponse n’avait pas maîtrisé l’incident ?',
+        [
+          'Il aurait fallu le faire remonter à l’équipe de gestion de crise',
+          'Il aurait fallu clore le ticket',
+          'Il aurait fallu attendre le prochain audit interne'
+        ],
+        'Escalade prévue par le processus de gestion des incidents.'
+      ],
+      [
+        6,
+        'La réunion de retour d’expérience a lieu trois semaines après. Quelle amélioration proposer ?',
+        [
+          'La tenir peu après la résolution, quand les faits sont encore frais',
+          'La supprimer : l’incident est clos',
+          'La remplacer par un audit de certification'
+        ],
+        'Pour un incident grave, on tire les leçons rapidement après sa résolution.'
+      ]
+    ]
+  },
+  {
+    n: 'Flotto, éditeur SaaS de gestion de flottes',
+    c: 'Flotto (75 salariés, Toulouse) édite un logiciel de gestion de véhicules hébergé chez un fournisseur cloud, en IaaS. L’équipe pense que la sécurité des systèmes d’exploitation des machines virtuelles relève du fournisseur. Dans sa DdA, elle exclut la mesure 6.7 Travail à distance alors que la moitié des développeurs travaillent de chez eux, « pour simplifier ». Une procédure interne écrit que les accès administrateurs « doivent » être revus chaque mois ; l’auditeur constate que la dernière revue date de cinq mois. Enfin, une mise à jour majeure a été déployée sans demande de changement ni revue après mise en œuvre.',
+    qs: [
+      [
+        4,
+        'En IaaS, qui doit sécuriser les systèmes d’exploitation des machines virtuelles ?',
+        ['Flotto, le client', 'Le fournisseur cloud', 'L’organisme de certification'],
+        'Le fournisseur sécurise le cloud ; le client sécurise ce qu’il y installe.'
+      ],
+      [
+        3,
+        'L’exclusion de la mesure 6.7 est-elle justifiée ?',
+        [
+          'Non : le télétravail existe, la mesure répond à un risque réel',
+          'Oui : toute exclusion est libre si elle est écrite',
+          'Oui : le télétravail ne concerne pas la sécurité'
+        ],
+        'Une exclusion doit reposer sur un motif fondé, par exemple un télétravail interdit.'
+      ],
+      [
+        6,
+        'La revue mensuelle des accès n’a pas eu lieu depuis cinq mois. Que retient l’auditeur ?',
+        [
+          'Une non-conformité : la procédure de Flotto fixe une exigence avec « doivent »',
+          'Rien : la norme n’impose pas de fréquence',
+          'Une simple bonne pratique non suivie'
+        ],
+        'En écrivant « doit », l’organisation crée une exigence de son SMSI.'
+      ],
+      [
+        4,
+        'Quelle étape de la gestion du changement manque aussi dans le déploiement de la mise à jour ?',
+        [
+          'La mesure des résultats par une revue après mise en œuvre',
+          'L’achat d’un nouvel outil de ticketing',
+          'La validation par l’organisme de certification'
+        ],
+        'Il manque aussi la demande et son examen.'
+      ],
+      [
+        2,
+        'Quelle mesure de l’Annexe A la mise à jour déployée sans contrôle met-elle en cause ?',
+        [
+          '8.32 Gestion des changements',
+          '8.13 Sauvegarde des informations',
+          '5.12 Classification des informations'
+        ],
+        'Les changements des systèmes doivent suivre une procédure de gestion des changements.'
+      ]
+    ]
+  },
+  {
+    n: 'Logistra, transporteur frigorifique',
+    c: 'Logistra (300 salariés, Rungis) vise la certification de son SMSI. Elle choisit un organisme qui audite déjà plusieurs transporteurs et qui parle français. Un auditeur proposé a été responsable informatique chez son principal concurrent jusqu’à l’an dernier. Lors de l’étape 1, l’équipe d’audit examine la documentation et la conception du système. À l’étape 2, elle relève deux non-conformités mineures et aucune majeure. Le directeur commercial prévoit déjà d’imprimer le logo de certification sur les camions et les caisses isothermes.',
+    qs: [
+      [
+        7,
+        'Logistra peut-elle demander le remplacement de l’auditeur proposé ?',
+        [
+          'Oui : avoir travaillé chez un concurrent important crée un conflit d’intérêts perçu',
+          'Non : un audité ne peut jamais récuser un auditeur',
+          'Oui : mais seulement s’il a audité un concurrent'
+        ],
+        'Un motif valable se signale au responsable de l’équipe et du programme d’audit.'
+      ],
+      [
+        7,
+        'Que vérifie principalement l’étape 1 ?',
+        [
+          'La conception du système, à travers la revue des informations documentées',
+          'L’efficacité de toutes les mesures sur le terrain',
+          'La satisfaction des clients'
+        ],
+        'L’efficacité est vérifiée à l’étape 2, sur site.'
+      ],
+      [
+        7,
+        'Avec deux non-conformités mineures, quelle suite est la plus probable ?',
+        [
+          'Une recommandation favorable sous réserve de plans d’actions correctives acceptés',
+          'Une recommandation défavorable',
+          'Un nouvel audit complet de l’étape 1'
+        ],
+        'Les actions seront souvent vérifiées lors de la surveillance.'
+      ],
+      [
+        7,
+        'Qui prendra la décision finale de certification ?',
+        [
+          'Le comité de certification de l’organisme',
+          'Le responsable de l’équipe d’audit',
+          'La direction de Logistra'
+        ],
+        'Les personnes qui décident sont distinctes de celles qui ont audité.'
+      ],
+      [
+        7,
+        'Que penser du projet de logo sur les camions et les caisses ?',
+        [
+          'C’est à éviter : la marque ne doit pas laisser croire qu’un produit ou un service matériel est certifié',
+          'C’est recommandé pour valoriser la certification',
+          'C’est obligatoire pour les transporteurs'
+        ],
+        'La certification porte sur le système de management, pas sur un produit.'
+      ]
+    ]
+  },
+  {
+    n: 'Mécanova, fabricant de pièces',
+    c: 'Mécanova (800 salariés, Saint-Étienne) a déployé son SMSI il y a un an. Pour mesurer la sensibilisation, elle suit le pourcentage de salariés présents aux sessions, puis le nombre de clics dans les campagnes d’hameçonnage simulées. Trois mois après la formation des administrateurs, les managers vérifient que les nouvelles consignes sont appliquées. La revue de direction annuelle se résume à une présentation des chiffres, sans décision. La DSI propose d’acheter un SIEM tout de suite ; le RSSI préfère attendre le cycle d’amélioration suivant. Les équipes ne revoient leurs procédures que lorsqu’un audit relève une non-conformité.',
+    qs: [
+      [
+        5,
+        'Le pourcentage de salariés présents aux sessions est une mesure…',
+        ['de performance', 'd’efficacité', 'de maturité'],
+        'Elle suit la réalisation de l’activité ; la baisse des clics mesure l’efficacité.'
+      ],
+      [
+        4,
+        'Vérifier trois mois après que les consignes sont appliquées correspond à quel niveau de Kirkpatrick ?',
+        ['Comportement', 'Réaction', 'Apprentissage'],
+        'On mesure le transfert au poste de travail.'
+      ],
+      [
+        5,
+        'Que manque-t-il à la revue de direction de Mécanova ?',
+        [
+          'Des décisions sur l’amélioration et les modifications du SMSI',
+          'Un auditeur externe pour l’animer',
+          'L’évaluation individuelle des salariés'
+        ],
+        'Article 9.3.3 : la revue produit des décisions.'
+      ],
+      [
+        6,
+        'Revoir les procédures seulement après une non-conformité est-il une bonne pratique ?',
+        [
+          'Non : il faut les évaluer et les mettre à jour régulièrement',
+          'Oui : c’est la règle de la norme',
+          'Oui : sinon l’auditeur ne trouve rien à relever'
+        ],
+        'Le SMSI doit suivre les évolutions de l’organisation, sans attendre un écart.'
+      ],
+      [
+        6,
+        'Le RSSI préfère prévoir le SIEM pour le cycle suivant. Que penser de ce choix ?',
+        [
+          'Il est cohérent : on démarre avec l’existant et on améliore ensuite',
+          'Il est contraire à la norme qui impose un SIEM',
+          'Il est risqué : le SIEM est obligatoire avant la certification'
+        ],
+        'Aucun outil n’est imposé ; les nouvelles technologies arrivent avec l’amélioration continue.'
+      ]
+    ]
+  }
+];
 
 // ─── src/30-application/30j_scenarios.js ───
 /**
@@ -15644,7 +18443,8 @@ const EXSC = [
     ]
   }
 ];
-const EXSC_ITEMS = EXSC.map((s, si) =>
+const EXSC_ALL = EXSC.concat(EXSC_PECB);
+const EXSC_ITEMS = EXSC_ALL.map((s, si) =>
   s.qs.map(([d, t, a, x], k) => ({
     ...q(`Étude de cas « ${s.n} » : ${s.c} ${t}`, a, x),
     id: `exsc:${si}:${k}`,
@@ -17562,16 +20362,21 @@ const CALIBRES = [
     a: 1,
     min: 30,
     t: 'Niveau 1 · Initial',
-    m: 'Ça marche, mais au feeling. Un peu d’entraînement et tu passes au niveau reproductible.'
+    m: 'Ça marche, mais au feeling. Un peu d’entraînement et tu passes au niveau géré.'
   },
   {
     a: 2,
     min: 50,
-    t: 'Niveau 2 · Reproductible',
+    t: 'Niveau 2 · Géré',
     m: 'Tes réflexes reviennent à chaque fois. Vise le niveau défini !'
   },
   { a: 3, min: 65, t: 'Niveau 3 · Défini', m: 'Solide et rapide : un SMSI bien documenté et appliqué.' },
-  { a: 4, min: 78, t: 'Niveau 4 · Maîtrisé', m: 'Mesuré et piloté : des réflexes de Lead Implementer.' },
+  {
+    a: 4,
+    min: 78,
+    t: 'Niveau 4 · Géré quantitativement',
+    m: 'Mesuré et piloté : des réflexes de Lead Implementer.'
+  },
   {
     a: 5,
     min: 90,
@@ -18348,9 +21153,9 @@ BUL_THEMES.push(
   BT('proj', 'Échelle de maturité', 'De 0 à 5, pour l’analyse d’écarts.', [
     'Inexistant',
     'Initial',
-    'Reproductible',
+    'Géré',
     'Défini',
-    'Maîtrisé',
+    'Géré quantitativement',
     'Optimisé'
   ]),
   BT('proj', 'Analyse du contexte', 'Outils pour déterminer les enjeux (4.1).', [
@@ -25643,6 +28448,476 @@ atelReg('proc', {
   ic: 'ord',
   mods: ['fonction', 'support'],
   go: procHome
+});
+
+// ─── src/40-ateliers/51_cas_pratiques.js ───
+/**
+ * Atelier « Cas pratiques à rédiger »
+ *
+ * Les exercices et devoirs du type de ceux de la formation, reformulés autour d'une entreprise fictive (Trottinéo),
+ * plus quelques cas supplémentaires. On rédige sa réponse, puis on la compare au corrigé type et on coche les points
+ * clés qu'on avait bien traités : le score est la part des points couverts.
+ */
+
+if (!IC.pen) IC.pen = '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>';
+
+const CP_CTX = `Trottinéo loue des trottinettes électriques en libre-service dans six villes. Les clients s'inscrivent et paient dans l'application mobile ; les données d'identité, les trajets et les moyens de paiement sont stockés chez un hébergeur cloud, et l'historique des locations est inscrit dans une blockchain privée gérée par l'équipe de développement. Quarante personnes travaillent au siège (développement, support client, marketing, finance), cent vingt techniciens rechargent et réparent les engins sur le terrain. Ces derniers mois : un ancien développeur a encore pu se connecter, un serveur de développement est tombé après une commande erronée, la version bêta de l'application a été perdue avec des disques défaillants, et un technicien a photographié avec son téléphone personnel l'écran d'un client pour « dépanner plus vite ». Seule l'équipe de développement a suivi une sensibilisation à la sécurité. La direction lance un SMSI conforme à ISO/IEC 27001 et veut un premier périmètre utile aux clients mais limité.`;
+
+// { id, t, lvl (0-3), q : consigne, pts : points clés attendus, r : corrigé type (markdown du cours) }
+const CP = [
+  {
+    id: 'cp1',
+    t: 'Pourquoi un SMSI chez Trottinéo ?',
+    lvl: 0,
+    q: 'À partir des événements récents, cite les principaux bénéfices que Trottinéo peut attendre d’un SMSI conforme à ISO/IEC 27001.',
+    pts: [
+      'Réduire les risques révélés par les incidents (accès, pannes, pertes de données)',
+      'Protéger les données des clients et faciliter la conformité au RGPD',
+      'Rassurer clients, villes partenaires et investisseurs (confiance, appels d’offres)',
+      'Engager la direction et clarifier les rôles et responsabilités',
+      'Diffuser une culture de sécurité à tout le personnel, terrain compris',
+      'Améliorer en continu grâce aux audits, aux indicateurs et à la revue de direction'
+    ],
+    r: `- **Moins d'incidents** : l'appréciation des risques aurait repéré le compte de l'ancien développeur, l'absence de sauvegarde de la bêta et l'absence de procédure pour les commandes sensibles.
+- **Conformité** : les mesures de 27001 couvrent une grande partie des obligations de sécurité du RGPD (données d'identité, de trajet et de paiement).
+- **Confiance** : un certificat reconnu rassure les clients, les villes qui délivrent les autorisations d'exploitation et les investisseurs.
+- **Gouvernance** : la direction fixe la politique, les objectifs et donne les moyens ; les rôles sont clairs.
+- **Culture** : sensibiliser tout le monde, pas seulement les développeurs.
+- **Amélioration continue** : indicateurs, audits internes, revue de direction.
+> Un SMSI réduit les risques à un niveau acceptable ; il ne promet pas le risque zéro.`
+  },
+  {
+    id: 'cp2',
+    t: 'Menaces, vulnérabilités et critères touchés',
+    lvl: 0,
+    q: 'Pour chacun des trois premiers incidents (compte d’un ancien développeur encore actif, serveur arrêté par une commande erronée, bêta perdue avec des disques défaillants), donne la menace, la vulnérabilité, les conséquences et le ou les critères touchés (C, I, D).',
+    pts: [
+      'Compte actif : menace = accès non autorisé ; vulnérabilité = droits non retirés au départ',
+      'Compte actif : confidentialité et intégrité touchées',
+      'Commande erronée : menace = erreur humaine ; vulnérabilité = absence de procédure, de contrôle ou de séparation des environnements',
+      'Commande erronée : disponibilité touchée',
+      'Bêta perdue : menace = panne matérielle ; vulnérabilité = absence de sauvegarde ou de redondance',
+      'Bêta perdue : disponibilité (et intégrité) touchées'
+    ],
+    r: `|Scénario|Menace|Vulnérabilité|Conséquences|Critères|
+|Ancien développeur encore connecté|accès non autorisé (délibéré)|retrait des accès non lié au départ RH (5.18, 6.5)|vol ou modification de code et de données, atteinte à l'image|C, I|
+|Commande erronée sur le serveur de développement|erreur de manipulation (accidentelle)|pas de procédure documentée (5.37), droits trop larges, pas de contrôle des changements (8.32)|arrêt du développement, retards|D|
+|Bêta perdue avec des disques défaillants|panne matérielle (accidentelle)|aucune sauvegarde testée (8.13), pas de redondance (8.14)|perte de travail, retard de lancement|D, I|
+> Piège classique : l'absence de sauvegarde n'est pas une menace, c'est la vulnérabilité.`
+  },
+  {
+    id: 'cp3',
+    t: 'Plans d’action pour des exigences et des mesures',
+    lvl: 1,
+    q: 'Propose au moins deux actions pour répondre à chacun de ces points : article 7.2 a) compétences ; article 10.2 a) réagir à une non-conformité ; mesure 8.6 dimensionnement ; mesure 8.7 protection contre les logiciels malveillants ; mesure 5.14 transfert des informations.',
+    pts: [
+      '7.2 : définir les compétences requises par rôle et évaluer l’écart avec l’existant',
+      '7.2 : former, accompagner ou recruter, puis garder les preuves',
+      '10.2 : maîtriser et corriger la non-conformité, gérer ses conséquences',
+      '8.6 : surveiller l’usage des ressources et prévoir les besoins futurs (alertes de capacité)',
+      '8.7 : antimalware à jour sur tous les postes et serveurs, et sensibilisation des utilisateurs',
+      '5.14 : règles et moyens sécurisés de transfert (chiffrement, accords de transfert)'
+    ],
+    r: `- **7.2 a)** : établir une matrice des compétences par rôle (développeur, support, technicien) ; mesurer l'écart entre l'actuel et le requis ; planifier formations, tutorat ou recrutements ; conserver attestations et évaluations.
+- **10.2 a)** : réagir vite (corriger, limiter les effets), consigner la non-conformité dans un registre, prévenir les personnes concernées, puis lancer l'analyse des causes.
+- **8.6** : superviser processeurs, stockage et réseau ; fixer des seuils d'alerte ; anticiper les pics (été, événements) dans un plan de capacité.
+- **8.7** : antimalware géré centralement et à jour, blocage des pièces jointes à risque, contrôle des applications, sensibilisation à l'hameçonnage.
+- **5.14** : politique de transfert (e-mail, partage, API), chiffrement en transit, accords avec les partenaires, interdiction des messageries personnelles pour les données clients.`
+  },
+  {
+    id: 'cp4',
+    t: 'Indicateurs de performance',
+    lvl: 1,
+    q: 'Propose deux indicateurs pour chacun de ces points : article 10.2 non-conformités et actions correctives ; article 5.3 rôles et responsabilités ; mesure 5.9 inventaire des actifs ; mesure 5.17 informations d’authentification.',
+    pts: [
+      '10.2 : délai moyen de clôture des actions correctives',
+      '10.2 : taux de non-conformités récurrentes (actions efficaces)',
+      '5.3 : % de rôles SMSI attribués et formalisés (fiches de poste)',
+      '5.9 : % d’actifs inventoriés avec un propriétaire désigné',
+      '5.17 : % de comptes protégés par une authentification forte',
+      'Indicateurs chiffrés, avec une cible et une fréquence'
+    ],
+    r: `|Point|Indicateur 1|Indicateur 2|
+|10.2|délai moyen de clôture des actions correctives|% de non-conformités qui réapparaissent dans les 12 mois|
+|5.3|% de rôles du SMSI attribués par écrit|% de salariés qui connaissent leurs responsabilités (quiz)|
+|5.9|% d'actifs inventoriés avec un propriétaire|nombre d'écarts entre l'inventaire et un contrôle terrain|
+|5.17|% de comptes avec authentification multifacteur|nombre de mots de passe par défaut détectés|
+> Un bon indicateur a une définition, une source, une fréquence, une cible et un responsable.`
+  },
+  {
+    id: 'cp5',
+    t: 'Classer des mesures (fonction et type)',
+    lvl: 0,
+    q: 'Pour chaque mesure, indique sa fonction (préventive, détective, corrective) et son type (administrative, technique, managériale, légale) : séparation des rôles de sécurité ; vérification des candidats avant l’embauche ; journalisation des activités des utilisateurs ; enquête sur un incident ; prise en compte de la législation applicable.',
+    pts: [
+      'Séparation des rôles : préventive, administrative',
+      'Vérification des candidats : préventive, administrative',
+      'Journalisation : détective, technique',
+      'Enquête sur incident : corrective, administrative ou managériale',
+      'Législation : préventive, légale'
+    ],
+    r: `|Mesure|Fonction|Type|
+|Séparation des rôles|préventive|administrative|
+|Vérification des candidats|préventive|administrative|
+|Journalisation des activités|détective|technique|
+|Enquête sur un incident|corrective|administrative (managériale selon qui la conduit)|
+|Prise en compte de la législation|préventive|légale|
+> La formation précise qu'il n'est pas obligatoire de classer ses mesures : c'est un outil pour comprendre.`
+  },
+  {
+    id: 'cp6',
+    t: 'Exigences, actifs et processus',
+    lvl: 0,
+    q: 'Cite au moins deux exigences de conformité, trois actifs informationnels critiques et trois processus métier de Trottinéo.',
+    pts: [
+      'Exigence : RGPD (données des clients)',
+      'Exigence : exigences de paiement par carte (PCI DSS) ou contrats avec les villes',
+      'Actifs : base clients, données de paiement, code source de l’application ou historique des trajets',
+      'Processus : inscription et paiement, location et suivi des trajets, maintenance et recharge'
+    ],
+    r: `- **Exigences** : RGPD ; PCI DSS si les données de carte transitent par Trottinéo ; conventions d'occupation de l'espace public avec les villes ; contrats avec l'hébergeur et le prestataire de paiement.
+- **Actifs informationnels** : base des comptes clients, données de paiement, historique des locations (blockchain), code source de l'application, données de géolocalisation des engins.
+- **Processus métier** : inscription et vérification d'identité, location et facturation, maintenance et recharge sur le terrain, support client, développement et mise en production.`
+  },
+  {
+    id: 'cp7',
+    t: 'Domaine d’application et limites',
+    lvl: 2,
+    q: 'Rédige le domaine d’application du premier SMSI de Trottinéo, justifie-le, puis décris ses limites organisationnelles, du système d’information et physiques. La direction veut un périmètre utile aux clients, mais limité.',
+    pts: [
+      'Périmètre centré sur le service aux clients : application, inscription, paiement, location',
+      'Justification : là où sont les données clients et la valeur perçue par les clients',
+      'Limites organisationnelles : développement, exploitation, support client ; hors marketing ou finance par exemple',
+      'Limites SI : application, API, base clients, blockchain, hébergement cloud',
+      'Limites physiques : siège ; interface avec l’hébergeur traitée par contrat',
+      'Exclusions justifiées et interfaces avec les prestataires identifiées'
+    ],
+    r: `**Domaine d'application** : « La conception, l'exploitation et le support de la plateforme de location en libre-service (application mobile, inscription, paiement, suivi des locations), réalisés depuis le siège de Lyon. »
+- **Justification** : c'est là que se trouvent les données des clients et ce qui compte pour eux ; un périmètre resserré permet une première certification plus rapide.
+- **Limites organisationnelles** : équipes développement, exploitation et support client ; marketing et finance exclus dans un premier temps (pas d'accès aux données clients au-delà de rapports anonymisés).
+- **Limites du SI** : application et API, base clients, blockchain des locations, environnement cloud de production ; la paie et le site vitrine sont exclus.
+- **Limites physiques** : bureaux du siège ; les centres de données de l'hébergeur sont une **interface** maîtrisée par contrat et par les mesures fournisseurs (5.19 à 5.23).
+> Exclure le cœur du service pour aller plus vite n'apporterait aucune valeur aux clients.`
+  },
+  {
+    id: 'cp8',
+    t: 'Maturité de l’accès aux données de la blockchain',
+    lvl: 2,
+    q: 'Les développeurs partagent un compte administrateur unique pour lire et corriger l’historique des locations dans la blockchain ; aucune règle écrite n’existe et chacun fait « comme il a appris ». Évalue le niveau de maturité de ce processus et propose des améliorations pour satisfaire la mesure 5.15 Contrôle d’accès.',
+    pts: [
+      'Niveau évalué : 1 Initial (pratiques sans procédure standard)',
+      'Rédiger une politique thématique de contrôle d’accès (besoin d’en connaître, moindre privilège)',
+      'Supprimer le compte partagé : comptes nominatifs et droits attribués par rôle',
+      'Authentification forte et journalisation des accès',
+      'Revue périodique des droits et retrait au départ',
+      'Former les développeurs à la procédure pour viser le niveau 3'
+    ],
+    r: `- **Niveau actuel : 1 Initial.** Il existe une pratique, mais aucune procédure standard ni formation ; le compte partagé empêche toute traçabilité.
+- **Pour satisfaire 5.15** : politique de contrôle d'accès approuvée (besoin d'en connaître, moindre privilège) ; comptes nominatifs ; profils par rôle (lecture pour le support, écriture limitée et validée pour les corrections) ; authentification multifacteur ; journalisation et revue des journaux ; revue trimestrielle des droits ; retrait à la sortie.
+- **Trajectoire** : procédures documentées et formation (niveau 3 Défini), puis indicateurs et contrôles réguliers (niveau 4 Géré quantitativement).`
+  },
+  {
+    id: 'cp9',
+    t: 'Politique d’usage des smartphones',
+    lvl: 2,
+    q: 'Après l’incident de la photo prise par un technicien, rédige les grandes lignes d’une politique d’usage des smartphones et appareils mobiles : introduction, objectif, domaine d’application, principes, responsabilités, résultats attendus, sanctions, politiques connexes.',
+    pts: [
+      'Objectif : protéger les informations accessibles ou stockées sur les appareils mobiles',
+      'Domaine : tous les salariés et prestataires, appareils professionnels et personnels',
+      'Principes : pas de photo ou de copie de données clients, appareil verrouillé et chiffré, gestion de flotte, perte signalée',
+      'Responsabilités : direction, RSSI, managers, utilisateurs',
+      'Sanctions graduées selon le processus disciplinaire',
+      'Politiques connexes : contrôle d’accès, classification, télétravail, gestion des incidents'
+    ],
+    r: `- **Introduction** : les appareils mobiles donnent accès aux données des clients ; un incident récent montre le besoin de règles claires.
+- **Objectif** : protéger la confidentialité et l'intégrité des informations consultées ou stockées sur les appareils mobiles.
+- **Domaine d'application** : tous les salariés et prestataires ; smartphones et tablettes professionnels ou personnels utilisés pour le travail.
+- **Principes** : aucune photo ou copie d'écran de données clients ; verrouillage automatique et chiffrement ; appareils professionnels gérés par un outil de gestion de flotte ; applications installées depuis les magasins officiels ; perte ou vol signalé immédiatement ; données professionnelles séparées sur les appareils personnels.
+- **Responsabilités** : la direction approuve ; le RSSI tient la politique à jour ; les managers la font appliquer ; chaque utilisateur la respecte.
+- **Principaux résultats** : moins de fuites et d'incidents liés aux mobiles, appareils conformes.
+- **Sanctions** : selon le processus disciplinaire (6.4), proportionnées à la gravité.
+- **Politiques connexes** : contrôle d'accès, classification, travail à distance, gestion des incidents.
+> Une politique dit pourquoi et quoi ; le paramétrage de l'outil de gestion de flotte va dans une procédure.`
+  },
+  {
+    id: 'cp10',
+    t: 'Quatre options de traitement d’un risque',
+    lvl: 2,
+    q: 'L’appréciation montre que 0,5 % des paiements par carte (sur 10 millions d’euros de chiffre d’affaires) sont exposés à un accès non autorisé. Propose les quatre options de traitement et les activités associées.',
+    pts: [
+      'Éviter : ne plus traiter ou stocker les données de carte (arrêter l’activité porteuse du risque)',
+      'Modifier : chiffrement, tokenisation, authentification forte, tests d’intrusion',
+      'Partager : externaliser le paiement à un prestataire certifié, cyberassurance',
+      'Conserver : accepter le risque résiduel s’il respecte les critères, avec décision du propriétaire',
+      'Choix selon le coût et le bénéfice, documenté dans le plan de traitement'
+    ],
+    r: `- **Exposition** : 0,5 % de 10 M€ = **50 000 €** de transactions concernées.
+- **Éviter** : ne plus manipuler de données de carte du tout (paiement uniquement par un tiers ou par d'autres moyens).
+- **Modifier** : tokenisation, chiffrement de bout en bout, authentification forte du client, correction des failles, tests d'intrusion réguliers, surveillance des transactions.
+- **Partager** : confier tout le paiement à un prestataire conforme PCI DSS ; souscrire une cyberassurance.
+- **Conserver** : si le risque résiduel reste sous les critères d'acceptation, le propriétaire du risque l'accepte par écrit et on le surveille.
+> En pratique on combine souvent : partager (prestataire) et modifier (tokenisation), puis accepter le résiduel.`
+  },
+  {
+    id: 'cp11',
+    t: 'Surveiller et revoir la gestion des risques',
+    lvl: 1,
+    q: 'Explique pourquoi Trottinéo doit surveiller et revoir son processus de gestion des risques, et cite trois risques si elle ne le fait pas.',
+    pts: [
+      'Les risques évoluent : nouvelles villes, nouvelles fonctions, nouvelles menaces, nouvelles lois',
+      'Vérifier que les mesures restent efficaces et que les critères restent adaptés',
+      'Risque 1 : nouvelles vulnérabilités non traitées (ex. nouvelle version de l’application)',
+      'Risque 2 : non-conformité à une nouvelle exigence légale ou contractuelle',
+      'Risque 3 : mesures devenues inefficaces, incidents répétés, perte de confiance des clients'
+    ],
+    r: `- Les risques ne sont pas figés : ouverture de nouvelles villes, nouveaux prestataires, nouvelles menaces, nouvelles lois. La norme demande une appréciation à intervalles planifiés et lors de changements importants (8.2).
+- La surveillance vérifie aussi que les mesures restent efficaces et que les critères d'acceptation reflètent toujours la volonté de la direction.
+- **Sans surveillance** : une faille d'une nouvelle version de l'application n'est pas traitée ; une nouvelle obligation (par exemple liée à une ville ou à NIS 2) est ignorée ; des mesures dépassées laissent revenir les incidents et la confiance des clients chute.`
+  },
+  {
+    id: 'cp12',
+    t: 'Documents pour la mesure 5.29',
+    lvl: 1,
+    q: 'Cite au moins trois documents à produire pour la mesure 5.29 Sécurité de l’information pendant une perturbation.',
+    pts: [
+      'Plan de continuité ou de reprise intégrant les exigences de sécurité',
+      'Analyse d’impact (BIA) et exigences de sécurité en mode dégradé',
+      'Procédures de crise : rôles, contacts, communication',
+      'Comptes rendus de tests et d’exercices'
+    ],
+    r: `- Plan de continuité d'activité et plan de reprise qui précisent comment garder la sécurité (accès, chiffrement, journalisation) en mode dégradé.
+- Analyse d'impact sur l'activité et exigences de sécurité associées à chaque activité critique.
+- Procédure de gestion de crise : cellule, rôles, contacts, messages préparés.
+- Comptes rendus d'exercices et de tests, avec les actions d'amélioration.`
+  },
+  {
+    id: 'cp13',
+    t: 'Paiements en ligne et en espèces',
+    lvl: 2,
+    q: 'Trottinéo veut accepter le paiement direct depuis le compte bancaire du client dans l’application, en plus de l’espèce chez des commerçants partenaires. Quelles mesures prévoir pour protéger les informations ?',
+    pts: [
+      'Prestataire de paiement agréé et conforme, contrat avec clauses de sécurité',
+      'Chiffrement des échanges et authentification forte du client',
+      'Ne stocker que le minimum (tokens), protection de la vie privée',
+      'Tests de sécurité de l’application et gestion des vulnérabilités',
+      'Journalisation et détection des fraudes',
+      'Côté espèces : procédures pour les commerçants, rapprochement et séparation des tâches'
+    ],
+    r: `- Passer par un prestataire de paiement agréé ; contrat avec exigences de sécurité (5.19, 5.20).
+- Chiffrement des communications, authentification forte du client et des transactions.
+- Minimisation : aucun identifiant bancaire stocké en clair, utilisation de jetons (8.11, 5.34).
+- Développement sécurisé et tests d'intrusion avant chaque version majeure (8.25 à 8.29), gestion des vulnérabilités (8.8).
+- Journalisation et surveillance des transactions anormales (8.15, 8.16).
+- Espèces : procédure pour les commerçants partenaires, rapprochements réguliers, séparation entre encaissement et contrôle (5.3).`
+  },
+  {
+    id: 'cp14',
+    t: 'Sensibilisation de tout le personnel',
+    lvl: 1,
+    q: 'Seuls les développeurs ont été sensibilisés. Explique pourquoi former et sensibiliser tout le personnel, et propose des actions pour que le programme soit efficace.',
+    pts: [
+      'Tout salarié peut être la cible ou la cause d’un incident (techniciens, support, marketing)',
+      'Exigences 7.2 et 7.3 de la norme',
+      'Messages adaptés à chaque public (terrain, support, siège)',
+      'Rappels réguliers, exercices d’hameçonnage, tests de compréhension',
+      'Mesurer l’efficacité (Kirkpatrick, indicateurs) et ajuster'
+    ],
+    r: `- Les incidents viennent souvent des personnes : l'incident de la photo vient d'un technicien, pas d'un développeur. Les articles 7.2 et 7.3 visent toutes les personnes qui travaillent sous le contrôle de l'organisation.
+- Actions : programme par public (techniciens : mobile et données clients ; support : hameçonnage et vérification d'identité ; siège : politique, mots de passe, partage de fichiers) ; formats courts et réguliers ; campagnes d'hameçonnage simulées ; quiz ; rappel à l'arrivée et chaque année ; exemples de bons et de mauvais comportements.
+- Mesurer : présence, résultats des quiz, taux de clic, incidents liés au facteur humain ; ajuster le programme.`
+  },
+  {
+    id: 'cp15',
+    t: 'Constats positifs d’un audit interne',
+    lvl: 2,
+    q: 'Donne trois constatations d’audit interne qui montreraient que le SMSI de Trottinéo est efficace et conforme.',
+    pts: [
+      'Constat appuyé sur une preuve vérifiable (enregistrement, échantillon)',
+      'Exemple : revues des droits réalisées et tracées, comptes des partants supprimés le jour du départ',
+      'Exemple : sauvegardes testées avec succès selon le calendrier',
+      'Exemple : objectifs mesurés et suivis en revue de direction, actions correctives clôturées et efficaces',
+      'Référence à l’exigence ou à la mesure concernée'
+    ],
+    r: `- **5.18 / 6.5** : sur 10 départs échantillonnés, tous les comptes ont été désactivés le jour du départ (preuve : tickets et journaux).
+- **8.13** : les quatre tests de restauration trimestriels ont réussi et sont consignés.
+- **9.1 / 9.3** : les indicateurs du SMSI sont calculés chaque mois et la dernière revue de direction a décidé de trois actions, toutes engagées.
+> Une constatation se rattache toujours à un critère et à une preuve vérifiable.`
+  },
+  {
+    id: 'cp16',
+    t: 'Préparer la revue de direction',
+    lvl: 2,
+    q: 'Explique le but de la revue de direction, les éléments à examiner et les étapes pour la préparer.',
+    pts: [
+      'But : vérifier que le SMSI reste pertinent, adéquat et efficace',
+      'Entrées : actions précédentes, changements d’enjeux, performance (NC, mesures, audits, objectifs), retours des parties intéressées, risques, opportunités',
+      'Sorties : décisions d’amélioration et de modification du SMSI, ressources',
+      'Préparation : collecter et synthétiser les données, ordre du jour, participants, date',
+      'Compte rendu documenté avec actions, responsables et délais'
+    ],
+    r: `- **But** : la direction s'assure que le SMSI reste **pertinent, adéquat et efficace** et décide de ses évolutions (9.3).
+- **À examiner** : suite des actions précédentes ; changements d'enjeux internes et externes ; besoins des parties intéressées ; performance (non-conformités et actions correctives, indicateurs, audits, objectifs) ; retours des parties intéressées ; résultats des risques et du plan de traitement ; opportunités d'amélioration.
+- **Préparer** : planifier la date et les participants ; collecter et synthétiser les données (tableau de bord) ; envoyer l'ordre du jour et les documents à l'avance ; préparer des propositions de décision.
+- **Après** : compte rendu avec décisions, responsables et échéances ; suivi des actions jusqu'à la revue suivante.`
+  },
+  {
+    id: 'cp17',
+    t: 'Analyse des causes et plan d’action',
+    lvl: 3,
+    q: 'L’audit interne relève une non-conformité : trois comptes d’anciens techniciens sont encore actifs. Rédige le plan d’action : correction, analyse des causes, action corrective, vérification de l’efficacité.',
+    pts: [
+      'Correction immédiate : désactiver les trois comptes et vérifier leurs connexions',
+      'Analyse des causes profondes (5 pourquoi, Ishikawa) : pas de lien entre départ RH et informatique',
+      'Action corrective : processus de sortie automatisé ou checklist RH-DSI',
+      'Responsable et délai pour chaque action',
+      'Vérification de l’efficacité : revue des comptes quelques mois plus tard'
+    ],
+    r: `- **Correction** : désactiver les trois comptes, vérifier les journaux de connexion depuis les départs, changer les secrets partagés éventuels.
+- **Causes (5 pourquoi)** : les techniciens partent souvent en fin de saison → les RH ne préviennent pas la DSI → aucune procédure de sortie commune → personne n'en est responsable.
+- **Action corrective** : relier le départ RH à la désactivation automatique (ou checklist signée RH + DSI le dernier jour) ; responsable : DRH et DSI ; délai : 2 mois.
+- **Vérification** : revue des comptes à 3 et 6 mois ; indicateur « comptes actifs de personnes parties = 0 ».`
+  },
+  {
+    id: 'cp18',
+    t: 'Communication de crise',
+    lvl: 3,
+    q: 'Une fuite de données clients est confirmée un vendredi soir. Décris qui communique, avec qui, quand et comment, en respectant les principes d’une communication efficace.',
+    pts: [
+      'Porte-parole désignés à l’avance (direction, communication), messages préparés',
+      'Autorité de contrôle sous 72 heures si risque pour les personnes',
+      'Clients concernés informés si le risque est élevé, avec des conseils clairs',
+      'Communication interne pour éviter les rumeurs et les fuites',
+      'Principes : transparence sans divulguer d’informations sensibles, clarté, réactivité, crédibilité'
+    ],
+    r: `- **Qui** : la cellule de crise ; un porte-parole unique désigné à l'avance pour l'externe ; le RSSI pour l'interne et les autorités ; personne d'autre ne s'exprime.
+- **Avec qui et quand** : l'autorité de contrôle dans les 72 heures si la fuite présente un risque pour les personnes ; les clients concernés si le risque est élevé ; les partenaires (villes, prestataire de paiement) selon les contrats ; les salariés le plus tôt possible.
+- **Comment** : canaux officiels (e-mail, application, site), messages préparés et validés, faits vérifiés, conseils concrets aux clients (changer de mot de passe, vigilance face aux faux messages).
+- **Principes** : transparence (sans révéler ce qui aiderait un attaquant), clarté, réactivité, crédibilité, adéquation au public.`
+  }
+];
+
+function cpHome(back = home) {
+  atelHome('cas', back, {
+    title: 'Cas pratiques à rédiger',
+    c: '#4e342e',
+    ic: 'pen',
+    intro: `${CP.length} exercices de rédaction comme ceux de la formation, autour d’une entreprise fictive. Écris ta réponse, puis compare-la au corrigé et coche les points que tu avais traités.`,
+    extra: `<details class="note"><summary><b>Le cas Trottinéo</b> (à lire avant de commencer)</summary><p>${esc(CP_CTX)}</p></details>`,
+    list: CP,
+    open: cpOpen
+  });
+}
+function cpOpen(c, back) {
+  const st = S.cpTxt || (S.cpTxt = {});
+  app.innerHTML = `<div class="wrap player" style="--c:#4e342e">
+ <div class="phead"><button class="x" id="quit" aria-label="Fermer">${ic('x')}</button><div class="alt"><b>Cas pratique · ${LVL[c.lvl]}</b><small>${esc(c.t)}</small></div></div>
+ <details class="note"><summary><b>Rappel du cas Trottinéo</b></summary><p>${esc(CP_CTX)}</p></details>
+ <section class="card"><div class="kind">${ic('pen')} Consigne</div><p style="font-size:19px;font-weight:700">${esc(c.q)}</p>
+ <textarea id="cpt" rows="9" style="width:100%;font-size:16px;font-family:inherit" placeholder="Rédige ta réponse ici (elle reste enregistrée sur ton appareil)">${esc(st[c.id] || '')}</textarea>
+ <div class="acts"><button class="btn y" id="see">Voir le corrigé</button></div></section>
+ <div id="cpr"></div></div>`;
+  $('#quit').onclick = () => go(back);
+  const ta = $('#cpt');
+  ta.oninput = () => {
+    st[c.id] = ta.value;
+    save();
+  };
+  $('#see').onclick = () => {
+    $('#see').remove();
+    $('#cpr').innerHTML =
+      `<section class="card"><div class="kind">${ic('check')} Corrigé type</div><div class="cours">${md(c.r)}</div></section>
+  <section class="card"><div class="kind">${ic('qcm')} Coche les points que tu avais traités</div>
+  <div class="cpts">${c.pts.map((p, i) => `<label class="cpt"><input type="checkbox" data-i="${i}"> <span>${esc(p)}</span></label>`).join('')}</div>
+  <div class="acts"><button class="btn y" id="note">Valider mon auto-évaluation</button></div></section><div id="cpres"></div>`;
+    $('#note').onclick = () => {
+      const n = $$('.cpts input:checked').length,
+        sc = (n / c.pts.length) * 100;
+      atelSave('cas', c.id, sc);
+      atelResult(
+        $('#cpres'),
+        sc,
+        [`${n} point${n > 1 ? 's' : ''} clé${n > 1 ? 's' : ''} sur ${c.pts.length} traités`],
+        sc >= 60 ? '' : 'Relis le corrigé, puis reformule les points manquants avec tes propres mots.',
+        () => cpOpen(c, back),
+        back
+      );
+    };
+    $('#cpr').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  };
+}
+atelReg('cas', {
+  n: 'Cas pratiques à rédiger',
+  s: `${CP.length} exercices et devoirs avec corrigé type`,
+  ic: 'pen',
+  mods: ['projet', 'risques', 'traitement', 'leader', 'audit'],
+  go: cpHome
+});
+
+// ─── src/40-ateliers/51b_quiz_sections.js ───
+/**
+ * Atelier « Quiz par section de la formation »
+ *
+ * Reprend le découpage des quatre jours de formation : une série de questions par section (PECB_Q, fichiers
+ * 28b à 28e) et des études de cas façon examen (EXSC_PECB). Meilleur score gardé dans S.best['pecb:…'].
+ */
+
+const PECB_DAYS = [
+  ['Jour 1 · Normes, concepts, lancement, contexte, périmètre', 1, 6],
+  ['Jour 2 · Leadership, organisation, écarts, politique, risques, DdA', 7, 13],
+  ['Jour 3 · Mesures, documentation, technologies, communication, compétences, opérations', 14, 21],
+  ['Jour 4 · Mesure, audit, revue, non-conformités, amélioration, certification', 22, 28]
+];
+const PECB_SC_ITEMS = EXSC_PECB.map((s, si) =>
+  s.qs.map(([d, t, a, x], k) => ({
+    ...q(`Étude de cas « ${s.n} » : ${s.c} ${t}`, a, x),
+    id: `exscp:${si}:${k}`,
+    dom: d,
+    m: { t: 'Étude de cas', id: 'cas' }
+  }))
+);
+function pqRec(key) {
+  const B = S.best[key];
+  return B && B.p >= 0 ? ` · record ${B.ok}/${B.n}` : '';
+}
+function pqHome(back = home) {
+  const me = () => pqHome(back),
+    opt = (key, title) => ({ title, c: '#00695c', key, back: me });
+  app.innerHTML = `<div class="wrap" style="--c:#00695c;--on:#fff"><button class="back" id="bk">${ic('back')} Retour</button>
+ <header class="mhead"><h2>Quiz par section de la formation</h2><p style="margin:6px 0 0;font-weight:700">Le même découpage que tes quatre jours de cours : une série de questions par section, puis des études de cas comme à l’examen (3 choix, une seule bonne réponse).</p></header>
+ <div class="games" style="margin-top:14px"><button class="game big" id="mix"><span class="gi">${ic('exam')}</span><span><b>Série mélangée</b><small>20 questions tirées de toutes les sections</small></span></button></div>
+ ${PECB_DAYS.map(
+   ([t, a, b]) =>
+     `<h3 class="sec" style="font-size:24px">${esc(t)}</h3><div class="games">${PECB_Q.filter(
+       s => s.n >= a && s.n <= b
+     )
+       .map(
+         s =>
+           `<button class="game" data-q="${s.n}"><span class="gi">${ic('qcm')}</span><span><b>${s.n}. ${esc(s.t)}</b><small>${s.items.length} questions${pqRec('pecb:' + s.n)}</small></span></button>`
+       )
+       .join('')}</div>`
+ ).join('')}
+ <h3 class="sec" style="font-size:24px">Études de cas</h3><div class="games">${EXSC_PECB.map(
+   (s, i) =>
+     `<button class="game" data-c="${i}"><span class="gi">${ic('book')}</span><span><b>${esc(s.n)}</b><small>5 questions sur un scénario${pqRec('pecbsc:' + i)}</small></span></button>`
+ ).join('')}</div></div>`;
+  $('#bk').onclick = () => go(back);
+  $('#mix').onclick = () =>
+    go(() => play(shuf(PECB_Q.flatMap(s => s.items)).slice(0, 20), opt('pecb:mix', 'Quiz de la formation')));
+  $$('[data-q]').forEach(b => {
+    const s = PECB_Q.find(x => x.n === +b.dataset.q);
+    b.onclick = () => go(() => play(s.items.slice(), opt('pecb:' + s.n, `${s.n}. ${s.t}`)));
+  });
+  $$('[data-c]').forEach(b => {
+    const i = +b.dataset.c;
+    b.onclick = () => go(() => play(PECB_SC_ITEMS[i].slice(), opt('pecbsc:' + i, EXSC_PECB[i].n)));
+  });
+}
+atelReg('pecbq', {
+  n: 'Quiz par section de la formation',
+  s: `${PECB_Q.length} sections et ${EXSC_PECB.length} études de cas`,
+  ic: 'qcm',
+  mods: [],
+  go: pqHome
 });
 
 // ─── src/99-demarrage/99_boot.js ───

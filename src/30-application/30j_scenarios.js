@@ -215,7 +215,8 @@ const EXSC = [
     ]
   }
 ];
-const EXSC_ITEMS = EXSC.map((s, si) =>
+const EXSC_ALL = EXSC.concat(EXSC_PECB);
+const EXSC_ITEMS = EXSC_ALL.map((s, si) =>
   s.qs.map(([d, t, a, x], k) => ({
     ...q(`Étude de cas « ${s.n} » : ${s.c} ${t}`, a, x),
     id: `exsc:${si}:${k}`,

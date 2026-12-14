@@ -48,18 +48,18 @@ On compare la situation actuelle aux **exigences** de l'ISO 27001 (articles 4 à
 - On note chaque exigence avec une **échelle de maturité**, par exemple :
 |Niveau|Signification|
 |0 Inexistant|rien n'est fait|
-|1 Initial|fait de façon informelle, selon les personnes|
-|2 Reproductible|fait régulièrement mais pas documenté|
-|3 Défini|documenté et appliqué|
-|4 Maîtrisé|mesuré et piloté par des indicateurs|
-|5 Optimisé|amélioré en continu|
+|1 Initial|quelques pratiques, sans procédure standard|
+|2 Géré|procédures uniformes, mais ni formation ni communication|
+|3 Défini|procédures documentées et transmises en formation|
+|4 Géré quantitativement|mesuré, surveillé, les écarts sont corrigés|
+|5 Optimisé|amélioration continue et automatisation|
 = Taux de conformité = exigences conformes / exigences évaluées × 100
 - Le résultat (le **rapport d'écarts**) sert à estimer l'effort, le budget et le planning, et à fixer les priorités.
 > L'analyse d'écarts ne remplace pas l'appréciation des risques : elle mesure un écart à un référentiel, pas un niveau de risque.
 
 # 5. Planifier
 - Découper en lots, avec des **jalons** (politique validée, DdA validée, premier audit interne, revue de direction, audit de certification).
-- Un projet typique dure de **6 à 18 mois** selon la taille, la maturité et le périmètre (aucune durée n'est imposée par la norme).
+- Un projet dure le plus souvent **6 à 12 mois** jusqu'au premier cycle d'audit (fourchette retenue par la formation PECB), davantage pour un grand périmètre ; aucune durée n'est imposée par la norme.
 - Avant l'audit de certification, il faut avoir vu **tourner** le SMSI : au moins un audit interne complet et une revue de direction.
 - Outils : diagramme de Gantt, registre des risques projet, comité mensuel.
 
@@ -126,9 +126,9 @@ On compare la situation actuelle aux **exigences** de l'ISO 27001 (articles 4 à
       'Elle évalue la conformité au référentiel et aide à dimensionner le projet. Les risques sont traités en 6.1.2.'
     ),
     q(
-      'Une pratique est appliquée régulièrement mais n’est pas écrite. Sur une échelle 0-5, quel niveau ?',
-      ['2 Reproductible', '3 Défini', '4 Maîtrisé'],
-      '3 = documenté ; 4 = mesuré et piloté.'
+      'Des procédures uniformes existent, mais personne n’a été formé : sur l’échelle 0-5, quel niveau ?',
+      ['2 Géré', '3 Défini', '4 Géré quantitativement'],
+      '3 = documenté et transmis en formation ; 4 = mesuré et piloté.'
     ),
     q(
       'Qui accepte formellement les risques résiduels ?',
@@ -180,7 +180,7 @@ On compare la situation actuelle aux **exigences** de l'ISO 27001 (articles 4 à
     vf(
       'La norme impose une durée de 12 mois pour mettre en place un SMSI.',
       false,
-      'Aucune durée n’est imposée. 6 à 18 mois est une fourchette courante selon le contexte.'
+      'Aucune durée n’est imposée. 6 à 12 mois est la fourchette habituelle retenue en formation.'
     ),
     vf(
       "L'analyse d'écarts remplace l'appréciation des risques.",
@@ -208,9 +208,9 @@ On compare la situation actuelle aux **exigences** de l'ISO 27001 (articles 4 à
       'Perte annuelle attendue.'
     ),
     tr(
-      'Échelle de maturité : 0 inexistant, 1 [initial], 2 reproductible, 3 [défini], 4 [maîtrisé], 5 optimisé.',
+      'Échelle de maturité : 0 inexistant, 1 [initial], 2 géré, 3 [défini], 4 géré [quantitativement], 5 optimisé.',
       ['certifié', 'audité'],
-      'Une échelle inspirée des modèles de maturité de type CMMI.'
+      'L’échelle à six niveaux présentée en formation.'
     ),
     rel(
       'Relie chaque phase à son livrable principal',
