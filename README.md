@@ -24,6 +24,9 @@ Site : https://kboucaul.github.io/iso27001/
   documents, phases des incidents, parcours de certification…), rédigées pour l'application.
 - **Quiz par section** : 28 séries qui suivent le découpage des quatre jours de cours (240 questions originales) et
   8 études de cas façon examen, aussi utilisées dans l'examen blanc.
+- **Format examen dans chaque module** : la série conseillée enchaîne des QCM à 3 choix (dont des « À la fois A et B »
+  à options fixes, des phrases à compléter et des questions négatives), des vrai ou faux, des matrices des risques
+  (menace, vulnérabilité, critères C/I/D) et 2 questions d'étude de cas. « Tout mélangé » est surtout au format examen.
 - **Cas pratiques à rédiger** : 18 exercices et devoirs autour d'une entreprise fictive, avec corrigé type et
   auto-évaluation par points clés.
 - **L'Ascension** : 500 questions choisies dans un réservoir de 10 000, du plus simple au plus dur.
@@ -65,6 +68,8 @@ Dans le module voulu (`src/10-cours/`), ajoute une ligne dans `ex: [ … ]` :
 ```js
 q('Question ?', ['Bonne réponse', 'Fausse 1', 'Fausse 2'], 'Explication'),
 vf('Affirmation.', true, 'Explication'),
+qf('Question ?', ['Option A', 'Option B', 'À la fois A et B'], 2, 'Explication'), // ordre fixe, index de la bonne
+mat('Scénario', ['Bonne menace', 'Leurre', 'Leurre'], ['Bonne vulnérabilité', 'Leurre', 'Leurre'], 'CI', 'Explication'),
 tr('Texte avec un [mot] à trouver.', ['leurre 1', 'leurre 2'], 'Explication'),
 er('Phrase avec une {erreur|correction}.', 'Explication'),
 num('Calcul ?', 42, 'unité', 0.02, 'Explication avec le calcul'),

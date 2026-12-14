@@ -80,7 +80,7 @@ function exam(f = 1) {
         quota[x.dom] = Math.max(0, quota[x.dom] - 1);
       })
     );
-  const three = e => ({ ...e, a: [e.a[0], ...shuf(e.a.slice(1)).slice(0, 2)] });
+  const three = e => (e.fixed ? e : { ...e, a: [e.a[0], ...shuf(e.a.slice(1)).slice(0, 2)] });
   for (const d of Object.keys(quota)) {
     const pool = shuf(
       MODS.filter(m => MOD_DOM[m.id] === +d).flatMap(m => m.ex.filter(e => e.k === 'qcm' && e.a.length >= 3))

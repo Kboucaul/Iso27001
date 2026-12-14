@@ -4,11 +4,21 @@
  * Onglets Le cours / Les jeux / Le vocabulaire et lancement des jeux d'un module.
  */
 
+// Format de l'examen PECB : QCM à 3 choix, vrai ou faux, matrice des risques et études de cas
+const EXAMK = ['qcm', 'vf', 'mat'];
+const examFmt = e => EXAMK.includes(e.k);
 function gameList(m) {
   const by = k => m.ex.filter(e => e.k === k);
   const L = [];
-  L.push(['mix', 'Tout mélangé', '10 exercices variés', 'bolt', true]);
-  for (const k of ['qcm', 'vf', 'trou', 'rel', 'cw', 'err', 'ord', 'tri']) {
+  L.push([
+    'exam',
+    'Format examen',
+    `${m.ex.filter(examFmt).length} questions comme le jour J : QCM à 3 choix, vrai ou faux, étude de cas`,
+    'exam',
+    true
+  ]);
+  L.push(['mix', 'Tout mélangé', '10 exercices, surtout au format examen', 'bolt', true]);
+  for (const k of ['qcm', 'vf', 'mat', 'trou', 'rel', 'cw', 'err', 'ord', 'tri']) {
     const n = by(k).length;
     if (n) L.push([k, KINDS[k][0], `${n} exercice${n > 1 ? 's' : ''}`, KINDS[k][1]]);
   }
@@ -122,6 +132,7 @@ function gameStat(m, g) {
     by = k => m.ex.filter(e => e.k === k);
   let list = null;
   if (g === 'mix') list = m.ex;
+  else if (g === 'exam') list = m.ex.filter(examFmt);
   else if (KINDS[g] && g !== 'num') list = by(g);
   else if (g === 'num') list = by('num');
   const st = { best, opened: best && best.plays },
@@ -188,6 +199,7 @@ function startGame(m, g) {
   // jeux hors lecteur d'exercices : on note seulement qu'ils ont été ouverts
   if (
     ![
+      'exam',
       'mix',
       'qcm',
       'vf',
@@ -197,6 +209,7 @@ function startGame(m, g) {
       'err',
       'ord',
       'tri',
+      'mat',
       'multi',
       'num',
       'ws',
@@ -210,15 +223,29 @@ function startGame(m, g) {
     save();
   }
   const by = k => m.ex.filter(e => e.k === k);
+  const weakFirst = list => {
+    const p = shuf(list),
+      weak = p.filter(e => !S.items[e.id] || S.items[e.id].b < 2);
+    return [...weak, ...p.filter(e => !weak.includes(e))];
+  };
+  if (g === 'exam') {
+    // 10 questions du module au format examen, puis 2 questions d'une étude de cas du même domaine
+    const items = weakFirst(m.ex.filter(examFmt)).slice(0, 10);
+    const cases = EXSC_ITEMS.filter(sc => sc[0].dom === MOD_DOM[m.id]);
+    if (cases.length) items.push(...shuf(pick(cases)).slice(0, 2));
+    return play(items, o);
+  }
   if (g === 'mix') {
-    const pool = shuf(m.ex.filter(e => e.k !== 'cw'));
-    const weak = pool.filter(e => !S.items[e.id] || S.items[e.id].b < 2);
-    const items = [...weak, ...pool.filter(e => !weak.includes(e))].slice(0, 9);
+    // 7 au format examen, 2 autres types, 1 calcul
+    const items = [
+      ...weakFirst(m.ex.filter(examFmt)).slice(0, 7),
+      ...weakFirst(m.ex.filter(e => !examFmt(e) && e.k !== 'cw')).slice(0, 2)
+    ];
     items.push(...genItems(allGens(m), 1));
     if (by('cw').length && Math.random() < 0.3) items.push(pick(by('cw')));
     return play(shuf(items), o);
   }
-  if (['qcm', 'vf', 'trou', 'rel', 'cw', 'err', 'ord', 'tri'].includes(g)) {
+  if (['qcm', 'vf', 'mat', 'trou', 'rel', 'cw', 'err', 'ord', 'tri'].includes(g)) {
     const list = by(g);
     const weak = shuf(list.filter(e => !S.items[e.id] || S.items[e.id].b < 2));
     const rest = shuf(list.filter(e => !weak.includes(e)));

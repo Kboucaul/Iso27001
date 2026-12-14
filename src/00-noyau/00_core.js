@@ -16,6 +16,10 @@ const cw = (t, w, x) => ({ k: 'cw', t, w, x }); // mots croisés
 const er = (t, x) => ({ k: 'err', t, x }); // {faux|correct}
 const ord = (t, s, x) => ({ k: 'ord', t, s, x });
 const tri = (t, g, x) => ({ k: 'tri', t, g, x });
+// QCM à options dans un ordre fixe (comme à l'examen : « À la fois A et B ») ; ci = index de la bonne option
+const qf = (t, o, ci, x) => ({ k: 'qcm', t, a: [o[ci], ...o.filter((_, i) => i !== ci)], fixed: o, x });
+// Matrice des risques : scénario, menace [bonne, leurres…], vulnérabilité [bonne, leurres…], critères touchés ('CID')
+const mat = (t, m, v, cid, x) => ({ k: 'mat', t, mn: m, vu: v, cid, x });
 // Outils de tirage et de format (utilisés par les générateurs et les ateliers)
 const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const pick = a => a[Math.floor(Math.random() * a.length)];

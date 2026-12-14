@@ -91,6 +91,7 @@ const KINDS = {
   err: ["Trouve l'erreur", 'err'],
   ord: ["Remets dans l'ordre", 'ord'],
   tri: ['Trie dans les cases', 'tri'],
+  mat: ['Matrice des risques', 'risk'],
   num: ['Calcul', 'num'],
   ws: ['Mots mêlés', 'ws'],
   hang: ['Mot mystère', 'hang'],

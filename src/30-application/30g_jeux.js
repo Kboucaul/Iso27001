@@ -6,7 +6,9 @@
 
 const R = {};
 R.qcm = (it, h, done) => {
-  const op = shuf(it.a.map((t, k) => ({ t, ok: k === 0 })));
+  const op = it.fixed
+    ? it.fixed.map(t => ({ t, ok: t === it.a[0] }))
+    : shuf(it.a.map((t, k) => ({ t, ok: k === 0 })));
   h.innerHTML = `<div class="qt">${esc(it.t)}</div><div class="opts">${op.map((o, k) => `<button class="opt" data-k="${k}"><span class="l">${'ABCD'[k]}</span>${esc(o.t)}</button>`).join('')}</div>`;
   $$('.opt', h).forEach(
     b =>
@@ -269,6 +271,63 @@ R.ord = (it, h, done) => {
     };
   };
   draw();
+};
+// Matrice des risques : choisir la menace, la vulnérabilité et les critères touchés
+R.mat = (it, h, done) => {
+  const mn = shuf(it.mn.map((t, k) => ({ t, ok: !k }))),
+    vu = shuf(it.vu.map((t, k) => ({ t, ok: !k }))),
+    sel = { mn: -1, vu: -1, cid: new Set() };
+  const grp = (key, lab, arr) =>
+    `<p class="mlab">${lab}</p><div class="opts matg" data-g="${key}">${arr.map((o, k) => `<button class="opt" data-k="${k}"><span class="l">${'ABC'[k]}</span>${esc(o.t)}</button>`).join('')}</div>`;
+  h.innerHTML = `<div class="qt">${esc(it.t)}</div>${grp('mn', 'La menace', mn)}${grp('vu', 'La vulnérabilité exploitée', vu)}
+  <p class="mlab">Les critères touchés</p><div class="cidb">${['C', 'I', 'D'].map(c => `<button class="opt" data-c="${c}"><b>${c}</b> ${{ C: 'Confidentialité', I: 'Intégrité', D: 'Disponibilité' }[c]}</button>`).join('')}</div>
+  <div class="acts"><button class="btn y" id="mok" disabled>Valider</button></div>`;
+  const ready = () => ($('#mok', h).disabled = sel.mn < 0 || sel.vu < 0 || !sel.cid.size);
+  $$('.matg', h).forEach(g =>
+    $$('.opt', g).forEach(
+      b =>
+        (b.onclick = () => {
+          sel[g.dataset.g] = +b.dataset.k;
+          $$('.opt', g).forEach(x => x.classList.toggle('sel', x === b));
+          ready();
+        })
+    )
+  );
+  $$('[data-c]', h).forEach(
+    b =>
+      (b.onclick = () => {
+        const c = b.dataset.c;
+        sel.cid.has(c) ? sel.cid.delete(c) : sel.cid.add(c);
+        b.classList.toggle('sel', sel.cid.has(c));
+        ready();
+      })
+  );
+  $('#mok', h).onclick = () => {
+    const okM = mn[sel.mn].ok,
+      okV = vu[sel.vu].ok,
+      okC = [...sel.cid].sort().join('') === it.cid.split('').sort().join('');
+    $$('.opt', h).forEach(x => (x.disabled = true));
+    $$('.matg', h).forEach(g => {
+      const arr = g.dataset.g === 'mn' ? mn : vu;
+      $$('.opt', g).forEach((x, k) => {
+        if (arr[k].ok) x.classList.add('ok');
+        else if (x.classList.contains('sel')) x.classList.add('ko');
+      });
+    });
+    $$('[data-c]', h).forEach(x => {
+      const want = it.cid.includes(x.dataset.c);
+      if (want) x.classList.add('ok');
+      else if (sel.cid.has(x.dataset.c)) x.classList.add('ko');
+    });
+    $('#mok', h).remove();
+    const ok = okM && okV && okC;
+    done(
+      ok,
+      ok
+        ? ''
+        : `Bonne réponse : menace « ${it.mn[0]} », vulnérabilité « ${it.vu[0]} », critères ${it.cid.split('').join(', ')}`
+    );
+  };
 };
 R.tri = (it, h, done) => {
   const cats = Object.keys(it.g),

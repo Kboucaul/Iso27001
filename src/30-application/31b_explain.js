@@ -72,6 +72,8 @@ function answerText(it) {
   switch (it.k) {
     case 'qcm':
       return it.a[0];
+    case 'mat':
+      return it.mn[0] + ' ' + it.vu[0];
     case 'trou':
       return (it.t.match(/\[(.+?)\]/g) || []).map(x => x.slice(1, -1)).join(' ');
     case 'err': {
@@ -131,7 +133,11 @@ const FMTN = v => String(Math.round(v * 1000) / 1000).replace('.', ',');
 function correctionHTML(it) {
   switch (it.k) {
     case 'qcm':
-      return `la bonne réponse est <b>${esc(it.a[0])}</b>.`;
+      return it.fixed
+        ? `la bonne réponse est <b>${'ABC'[it.fixed.indexOf(it.a[0])]}. ${esc(it.a[0])}</b>.`
+        : `la bonne réponse est <b>${esc(it.a[0])}</b>.`;
+    case 'mat':
+      return `menace : <b>${esc(it.mn[0])}</b> ; vulnérabilité : <b>${esc(it.vu[0])}</b> ; critères touchés : <b>${it.cid.split('').join(', ')}</b>.`;
     case 'vf':
       return `c'est <b>${it.v ? 'VRAI' : 'FAUX'}</b>.`;
     case 'trou':
