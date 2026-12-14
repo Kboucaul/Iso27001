@@ -25626,6 +25626,20 @@ function coursOpen(target) {
     };
     el.querySelector('#crssel').onchange = e => crsShow({ m: e.target.value, h: '' });
     el.querySelector('#crsgo').onclick = () => crsInEx() && crsShow(coursNear(CRS_CUR.it));
+    // pavé tactile et molette : le défilement va toujours au cours, où que soit le pointeur dans la fenêtre
+    // (évite que la page « verrouille » le geste et défile derrière)
+    const scr = el.querySelector('#crssc');
+    el.addEventListener(
+      'wheel',
+      e => {
+        if (e.ctrlKey || el.classList.contains('mini')) return;
+        e.preventDefault();
+        const k = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? scr.clientHeight : 1;
+        scr.scrollTop += e.deltaY * k;
+      },
+      { passive: false }
+    );
+    scr.tabIndex = 0; // flèches et page suivante au clavier
     // déplacer la fenêtre par son en-tête
     const head = el.querySelector('.crs-h');
     head.onpointerdown = e => {
