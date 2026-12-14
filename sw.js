@@ -1,7 +1,7 @@
 // Service worker : l'app marche sans réseau (train, avion, zone blanche).
 // HTML : réseau d'abord (toujours la dernière version), cache si hors ligne.
 // Polices et icônes : cache d'abord.
-const C = 'iso27001-v6';
+const C = 'iso27001-v7';
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png']).catch(() => { }))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

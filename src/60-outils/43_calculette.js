@@ -337,7 +337,7 @@ function calcOpen() {
     'pointerdown',
     e => {
       if (el.hidden || el.classList.contains('mini') || el.contains(e.target)) return;
-      if (e.target.closest && e.target.closest('#calcb,#bcalc')) return;
+      if (e.target.closest && e.target.closest('#calcb,#bcalc,#crscalc')) return;
       el.calcMini(true);
     },
     true

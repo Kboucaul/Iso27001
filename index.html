@@ -6199,29 +6199,9 @@ details.note summary {
   font-size: 22px;
 }
 /* cours flottant pendant les exercices (45_cours_flottant.js) */
-.crsb {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border: 2px solid currentColor;
-  border-radius: 99px;
-  font:
-    800 13px Nunito,
-    system-ui,
-    sans-serif;
-  color: inherit;
-  background: var(--paper2);
-  cursor: pointer;
-}
-.crsb svg {
-  width: 16px;
-  height: 16px;
-}
 .crsw {
   position: fixed;
-  left: max(10px, env(safe-area-inset-left));
+  right: max(10px, env(safe-area-inset-right));
   bottom: max(14px, env(safe-area-inset-bottom));
   z-index: 69;
   width: min(440px, calc(100vw - 20px));
@@ -6323,6 +6303,32 @@ details.note summary {
 .crs-pill svg {
   width: 22px;
   height: 22px;
+}
+.crs-tools {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 2px solid var(--line2);
+}
+.crs-tools select {
+  width: 100%;
+  font:
+    700 14px Nunito,
+    system-ui,
+    sans-serif;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 2px solid var(--line2);
+  background: var(--paper2);
+  color: var(--ink);
+}
+.crs-go {
+  justify-content: center;
+  font-size: 15px;
+  padding: 8px 12px;
+}
+.crs-go[hidden] {
+  display: none;
 }
 
 </style>
@@ -16836,10 +16842,10 @@ const level = () => {
 function topbar() {
   const [l, t] = level();
   $('#stats').innerHTML =
-    `<button class="stat avmini" id="avb" aria-label="Ma photo">${avatarSvg(null, 34)}</button><span class="stat" title="Série de jours">${ic('flame')} ${S.streak || 0} j</span><span class="stat" title="${t}">${ic('bolt')} ${S.xp} XP</span><span class="stat lv" title="Niveau">Niv. ${l}</span><button class="stat calcb" id="calcb" aria-label="Calculatrice" title="Calculatrice">${ic('calc')}</button>`;
+    `<button class="stat avmini" id="avb" aria-label="Ma photo">${avatarSvg(null, 34)}</button><span class="stat" title="Série de jours">${ic('flame')} ${S.streak || 0} j</span><span class="stat" title="${t}">${ic('bolt')} ${S.xp} XP</span><span class="stat lv" title="Niveau">Niv. ${l}</span><button class="stat calcb" id="calcb" aria-label="Ouvrir le cours" title="Cours">${ic('book')}</button>`;
   const ab = $('#avb');
   if (ab) ab.onclick = () => go(() => avatarEditor(home));
-  $('#calcb').onclick = () => calcOpen();
+  $('#calcb').onclick = () => coursOpen();
 }
 function toast(m) {
   const t = document.createElement('div');
@@ -24194,7 +24200,7 @@ function calcOpen() {
     'pointerdown',
     e => {
       if (el.hidden || el.classList.contains('mini') || el.contains(e.target)) return;
-      if (e.target.closest && e.target.closest('#calcb,#bcalc')) return;
+      if (e.target.closest && e.target.closest('#calcb,#bcalc,#crscalc')) return;
       el.calcMini(true);
     },
     true
@@ -25510,10 +25516,11 @@ atelReg('crise', {
 /**
  * Cours flottant pendant les exercices
  *
- * Chaque exercice (modules, examen blanc, Ascension, Audit éclair…) reçoit un bouton « Cours » dans sa barre de titre.
- * Il ouvre une fenêtre flottante, comme la calculatrice, avec le cours du module placé au début du chapitre
- * le plus proche de la question. La recherche n'utilise que l'énoncé (jamais la réponse ni l'explication) :
- * on montre « par là », pas la ligne qui donne la réponse. Toucher en dehors réduit la fenêtre en pastille.
+ * Le livre de la barre du haut (à la place de la calculatrice) ouvre le cours dans une fenêtre flottante.
+ * Pendant un exercice, le bouton « Aller au cours correspondant » place le cours au début du chapitre le plus proche
+ * de l'énoncé. La recherche n'utilise que l'énoncé (jamais la réponse ni l'explication) : on montre « par là », pas
+ * la ligne qui donne la réponse. Toucher en dehors réduit la fenêtre en pastille ; la calculatrice reste accessible
+ * depuis l'en-tête de la fenêtre.
  */
 
 // Chapitre (titre « # » du cours) le plus proche de l'énoncé, sans regarder la réponse
@@ -25577,11 +25584,23 @@ const normH = s =>
     .trim()
     .toLowerCase();
 
+// Contexte : module affiché et exercice à l'écran (pour « Aller au cours correspondant »)
+let CRS_MOD = null,
+  CRS_CUR = null;
+const crsInEx = () => !!(CRS_CUR && CRS_CUR.h && CRS_CUR.h.isConnected);
+{
+  const mv = modView;
+  modView = (id, ...r) => {
+    CRS_MOD = id;
+    return mv(id, ...r);
+  };
+}
+
+// Fenêtre flottante du cours (même forme que la calculatrice), ouverte par le livre de la barre du haut.
+// target = { m, h } pour aller à un chapitre ; sans target : module en cours, ou le dernier lu.
 function coursOpen(target) {
-  if (!target) return;
-  const m = MODS.find(x => x.id === target.m);
-  if (!m) return;
   let el = document.getElementById('crsw');
+  const wasOpen = !!el && !el.hidden && !el.classList.contains('mini');
   if (!el) {
     el = document.createElement('div');
     el.id = 'crsw';
@@ -25589,14 +25608,24 @@ function coursOpen(target) {
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-label', 'Cours');
     el.innerHTML = `<button class="crs-pill" id="crspill" aria-label="Rouvrir le cours">${ic('book')}<span>Cours</span></button>
-<div class="crs-body"><div class="crs-h"><b>${ic('book')} <span id="crst"></span></b><span><button id="crsm" aria-label="Réduire" title="Réduire"><i class="calc-min"></i></button><button id="crsx" aria-label="Fermer" title="Fermer">${ic('x')}</button></span></div>
+<div class="crs-body"><div class="crs-h"><b>${ic('book')} Cours</b><span><button id="crscalc" aria-label="Calculatrice" title="Calculatrice">${ic('calc')}</button><button id="crsm" aria-label="Réduire" title="Réduire"><i class="calc-min"></i></button><button id="crsx" aria-label="Fermer" title="Fermer">${ic('x')}</button></span></div>
+<div class="crs-tools"><select id="crssel" aria-label="Choisir le module">${MODS.map(m => `<option value="${m.id}">${esc(m.t)}</option>`).join('')}</select>
+<button class="btn y crs-go" id="crsgo">${ic('bolt')} Aller au cours correspondant</button></div>
 <div class="crs-sc" id="crssc"></div></div>`;
     document.body.append(el);
-    el.crsMini = on => el.classList.toggle('mini', on);
+    el.crsMini = on => {
+      el.classList.toggle('mini', on);
+      if (!on) crsSync();
+    };
     el.querySelector('#crsx').onclick = () => (el.hidden = true);
     el.querySelector('#crsm').onclick = () => el.crsMini(true);
     el.querySelector('#crspill').onclick = () => el.crsMini(false);
-    // toucher en dehors : la fenêtre se réduit, la réponse reste cliquable
+    el.querySelector('#crscalc').onclick = () => {
+      el.crsMini(true);
+      calcOpen();
+    };
+    el.querySelector('#crssel').onchange = e => crsShow({ m: e.target.value, h: '' });
+    el.querySelector('#crsgo').onclick = () => crsInEx() && crsShow(coursNear(CRS_CUR.it));
     // déplacer la fenêtre par son en-tête
     const head = el.querySelector('.crs-h');
     head.onpointerdown = e => {
@@ -25608,61 +25637,63 @@ function coursOpen(target) {
       head.onpointermove = mv => {
         el.style.left = Math.max(4, Math.min(innerWidth - r.width - 4, mv.clientX - dx)) + 'px';
         el.style.top = Math.max(4, Math.min(innerHeight - 60, mv.clientY - dy)) + 'px';
-        el.style.bottom = 'auto';
+        el.style.right = el.style.bottom = 'auto';
       };
       head.onpointerup = () => (head.onpointermove = null);
     };
+    // toucher en dehors : la fenêtre se réduit en pastille, la page reste utilisable
     document.addEventListener(
       'pointerdown',
       e => {
         if (el.hidden || el.classList.contains('mini') || el.contains(e.target)) return;
-        if (e.target.closest && e.target.closest('.crsb')) return;
+        if (e.target.closest && e.target.closest('#calcb')) return;
         el.crsMini(true);
       },
       true
     );
   }
+  // le livre de la barre ouvre ou réduit la fenêtre
+  if (!target && wasOpen) return el.crsMini(true);
   el.hidden = false;
   el.crsMini(false);
+  if (target) return crsShow(target);
+  const mid = (crsInEx() && coursNear(CRS_CUR.it)?.m) || CRS_MOD || el.dataset.m || MODS[0].id;
+  if (el.dataset.m !== mid) crsShow({ m: mid, h: '' });
+}
+// Affiche le cours d'un module, placé au début du chapitre demandé (titre surligné)
+function crsShow(target) {
+  const el = document.getElementById('crsw');
+  if (!el || !target) return;
+  const m = MODS.find(x => x.id === target.m);
+  if (!m) return;
   const sc = el.querySelector('#crssc');
   if (el.dataset.m !== m.id) {
     sc.innerHTML = `<article class="cours">${md(m.cours)}</article>`;
     el.dataset.m = m.id;
   }
-  el.querySelector('#crst').textContent = m.t;
+  el.querySelector('#crssel').value = m.id;
   sc.querySelectorAll('.crs-here').forEach(x => x.classList.remove('crs-here'));
-  const hs = [...sc.querySelectorAll('h1,h2,h3,h4')],
-    hit = target.h && hs.find(x => normH(x.textContent) === normH(target.h));
+  const hit =
+    target.h && [...sc.querySelectorAll('h3,h4')].find(x => normH(x.textContent) === normH(target.h));
   if (hit) {
     hit.classList.add('crs-here');
     sc.scrollTop += hit.getBoundingClientRect().top - sc.getBoundingClientRect().top - 6;
   } else sc.scrollTop = 0;
 }
-
-// Bouton « Cours » ajouté à la barre de titre de chaque exercice
-const CRS_SKIP = ['ws', 'hang', 'mem', 'symf'];
-function crsAttach(it, h) {
-  if (!it || CRS_SKIP.includes(it.k) || !h || !h.closest) return;
-  const card = h.closest('.card') || h.parentElement,
-    kind = card && card.querySelector('.kind');
-  if (!kind || kind.querySelector('.crsb')) return;
-  const b = document.createElement('button');
-  b.className = 'crsb';
-  b.type = 'button';
-  b.innerHTML = `${ic('book')} Cours`;
-  b.setAttribute('aria-label', 'Ouvrir le cours à peu près au bon endroit');
-  b.onclick = () => coursOpen(coursNear(it));
-  kind.append(b);
+// Le bouton « Aller au cours correspondant » n'apparaît que pendant un exercice
+function crsSync() {
+  const el = document.getElementById('crsw');
+  if (el) el.querySelector('#crsgo').hidden = !crsInEx();
 }
+
+// Chaque rendu d'exercice mémorise l'exercice affiché
+const CRS_SKIP = ['ws', 'hang', 'mem', 'symf'];
 for (const k of Object.keys(R)) {
   const f = R[k];
   R[k] = (it, h, done) => {
     const r = f(it, h, done);
-    try {
-      crsAttach(it, h);
-    } catch (e) {
-      /* le bouton est un bonus : jamais bloquant */
-    }
+    CRS_CUR = it && !CRS_SKIP.includes(it.k) ? { it, h } : null;
+    crsSync();
     return r;
   };
 }
